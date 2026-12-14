@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>上海红色音乐地图 · 小程序预览</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <style>
 :root{
   --red:#D5322F; --red-d:#8E1B1B; --red-l:#FFE6E0; --red-l2:#FFF1EC;
@@ -26,6 +27,26 @@ body{
 .hint b{color:var(--red)}
 .hint .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:2px}
 @media(max-width:900px){.hint{display:none}}
+/* 真机浏览器：铺满视口，避免固定手机外壳被居中裁切导致底部菜单显示不全 */
+@media(max-width:640px){
+  html,body{height:100%;padding:0;display:block;overflow:hidden}
+  body{background:var(--cream);background-image:none}
+  body .phone{
+    width:100%;height:100%;height:100dvh;max-height:none;border-radius:0;
+    box-shadow:none;gap:0;
+  }
+  body .tabbar{height:calc(60px + env(safe-area-inset-bottom, 0px));padding-bottom:env(safe-area-inset-bottom, 0px)}
+  body .tab{font-size:11px;padding-bottom:2px}
+  body .tab svg{width:23px;height:23px}
+}
+/* 矮屏手机（横屏/小屏）：进一步压缩导航，保证菜单完整可见 */
+@media(max-width:900px) and (max-height:720px){
+  body .statusbar{height:24px}
+  body .navbar{height:44px}
+  body .tabbar{height:calc(52px + env(safe-area-inset-bottom, 0px))}
+  body .tab svg{width:21px;height:21px}
+  body .tab{font-size:10px}
+}
 
 /* ---------- 手机外壳 ---------- */
 .phone{
@@ -62,6 +83,169 @@ body{
 .pages.on{display:block;animation:fade .25s}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==LONGMARCH-START== */
+/* ---- 长征 90 周年专题 ---- */
+.lm-hero{
+  background:linear-gradient(135deg,#B6211F,#8E1B1B 55%,#6E1412);color:#fff;
+  border-radius:18px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden;
+  border:1px solid #FFC9B8;box-shadow:0 6px 18px rgba(150,30,25,.22);cursor:pointer
+}
+.lm-hero .lm-star{position:absolute;top:0;left:0;right:0;bottom:0;opacity:.25;background-image:radial-gradient(circle,#fff 1px,transparent 1.4px);background-size:18px 18px}
+.lm-hero .lm-badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.55);border-radius:16px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:1px}
+.lm-hero .lm-t{position:relative;font-size:21px;font-weight:900;margin:8px 0 4px;letter-spacing:1px}
+.lm-hero .lm-s{position:relative;font-size:12px;opacity:.9;margin-bottom:10px}
+.lm-hero .lm-p{position:relative;font-size:12px;line-height:1.75;opacity:.95;margin-bottom:12px}
+.lm-hero .lm-btn{position:relative;display:inline-block;background:#FFD76A;color:#7A2A00;font-size:13px;font-weight:800;border-radius:22px;padding:9px 18px;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.lm-hero .lm-btn:active{transform:scale(.96)}
+.lm-facts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.lm-fact{background:#fff;border:1px solid #F0DFD8;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;position:relative;transition:transform .12s}
+.lm-fact:active{transform:scale(.985)}
+.lm-fact .lm-fc{flex:1;min-width:0}
+.lm-fact .ft{font-size:13px;font-weight:800;color:var(--red-d);margin-bottom:3px}
+.lm-fact .fd{font-size:12px;line-height:1.6;color:#6B5552;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lm-badge-ic{flex:0 0 auto;width:42px;height:42px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 9px rgba(120,30,25,.2)}
+.lm-more{font-size:11px;color:var(--red);font-weight:800;white-space:nowrap;align-self:center}
+.lm-song{background:#fff;border:1px solid #F0DFD8;border-radius:16px;padding:12px;margin-bottom:10px;position:relative;overflow:hidden;transition:transform .12s}
+.lm-song:active{transform:scale(.985)}
+.lm-song .ln{position:absolute;right:12px;top:10px;font-size:26px;font-weight:900;color:#FBE4DC;line-height:1}
+.lm-song .lh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.lm-song .lt{font-size:15px;font-weight:800;color:var(--red-d)}
+.lm-song .lq{font-size:12px;color:#A9807A;margin-bottom:6px;font-style:italic}
+.lm-song.playing{background:#FFF8F2;border-color:var(--gold)}
+.lm-credit{font-size:11px;line-height:1.7;color:#9B8A88;background:#FFF9F4;border:1px dashed #EBD3C8;border-radius:12px;padding:10px;margin-top:10px}
+/* 长征路线地图（canvas 底图 + 可点击节点） */
+.lm-route-card{background:linear-gradient(160deg,#FFFDF8,#F5ECDC);border:1px solid #E5D2B6;border-radius:16px;padding:12px;margin-bottom:12px;position:relative;overflow:hidden;box-shadow:0 4px 14px rgba(120,70,30,.08)}
+.lm-route-card .rc-t{font-size:13px;font-weight:800;color:var(--red-d);margin-bottom:2px;display:flex;align-items:center;gap:6px}
+.lm-route-card .rc-s{font-size:11px;color:#A9807A;margin-bottom:8px}
+.lm-route-canvas{position:relative;width:100%;height:0;padding-bottom:62.5%;border-radius:10px;border:1px solid #DCC6A6;overflow:hidden;background:#F6EBD4}
+.lm-route-canvas canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.lm-route-node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;z-index:2}
+.lm-route-node .rn-b{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:900;font-family:serif;border:2px solid #FFF8EC;box-shadow:0 2px 7px rgba(120,40,30,.5),0 0 0 1px rgba(150,50,40,.35);background:#B1271E}
+.lm-route-node .rn-l{font-size:9px;font-weight:800;color:#6A2E1E;background:rgba(255,251,240,.92);border:1px solid rgba(160,90,50,.28);border-radius:7px;padding:1px 5px;white-space:nowrap;box-shadow:0 1px 3px rgba(100,60,30,.16)}
+.lm-route-node:active .rn-b{transform:scale(.88)}
+.lm-route-node.start .rn-b{background:#1E7A4E}
+.lm-route-node.end .rn-b{background:#8E1B1B}
+.lm-back{display:inline-flex;align-items:center;gap:5px;background:#fff;color:var(--red-d);border:1px solid var(--red-l);border-radius:18px;padding:6px 14px;font-size:12px;font-weight:800;cursor:pointer;margin-bottom:12px}
+/* 详情弹层（覆盖整个手机外壳，不随 .scroll 滚动） */
+.lm-dmask{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(45,12,9,.58);z-index:80;display:none;align-items:flex-end}
+.lm-dmask.on{display:flex}
+.lm-dlg{width:100%;max-height:88%;overflow-y:auto;background:#fff;border-radius:22px 22px 0 0;padding:18px 16px 28px;animation:lmUp .28s ease}
+@keyframes lmUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.ld-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ld-tt{flex:1;min-width:0}
+.ld-t{font-size:19px;font-weight:900;color:var(--red-d)}
+.ld-sub{font-size:12px;color:var(--gray);margin-top:2px}
+.ld-close{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#F6EFEA;color:#8E1B1B;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ld-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ld-meta span{display:inline-flex;align-items:center;gap:4px;background:#FFF3EC;color:#A6563F;border-radius:14px;padding:5px 11px;font-size:11px;font-weight:700}
+.ld-lead{font-size:13px;line-height:1.7;color:#8E5A48;background:linear-gradient(90deg,#FFF4EC,#FFFAF6);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-weight:600}
+.ld-quote{background:#FFF6EE;border-left:3px solid var(--gold);border-radius:8px;padding:9px 12px;font-size:13px;color:#A9807A;font-style:italic;margin-bottom:16px}
+.ld-sec{font-size:14px;font-weight:800;color:var(--red-d);margin:16px 0 10px;display:flex;align-items:center;gap:6px}
+.ld-sec .bar{width:3px;height:14px;background:var(--red);border-radius:2px;display:inline-block}
+.ld-story{font-size:13px;line-height:1.8;color:#5A4644;margin-bottom:16px}
+.ld-scene{margin-bottom:12px;padding-left:14px;position:relative}
+.ld-scene .sh{font-size:13px;font-weight:800;color:#B6211F;margin-bottom:4px}
+.ld-scene .sh:before{content:"";position:absolute;left:0;top:6px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px #FFF3D6}
+.ld-scene .sp{font-size:13px;line-height:1.8;color:#5A4644}
+.ld-know{background:#F3F8F4;border:1px solid #D8EADB;border-radius:12px;padding:11px 13px;margin-bottom:12px}
+.ld-know .kt{font-size:12px;font-weight:800;color:#3E7A55;margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.ld-know .kp{font-size:12px;line-height:1.75;color:#4A6E55}
+.ld-think{background:#FFF8EE;border:1px dashed #F0D49A;border-radius:12px;padding:11px 13px;margin-bottom:14px}
+.ld-think .tt{font-size:12px;font-weight:800;color:#A9761F;margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.ld-think .tp{font-size:12px;line-height:1.75;color:#8A6B3A}
+.ld-audio{margin-bottom:14px}
+.ld-play{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;background:linear-gradient(135deg,#E23A34,#B6211F);color:#fff;border-radius:24px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 14px rgba(180,35,30,.28)}
+.ld-play:active{transform:scale(.98)}
+.ld-hint{text-align:center;font-size:11px;color:var(--gray);margin-top:8px}
+.ld-credit{font-size:11px;line-height:1.7;color:#9B8A88;background:#FFF9F4;border:1px dashed #EBD3C8;border-radius:10px;padding:9px;margin-top:6px}
+.ld-song{display:flex;align-items:center;gap:11px;background:linear-gradient(100deg,#FFF3EC,#FFFAF6);border:1px solid #F3D9CC;border-radius:12px;padding:10px 12px;margin-bottom:10px;cursor:pointer}
+.ld-song .ls-badge{flex:0 0 auto;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff}
+.ld-song .ls-tx{flex:1;min-width:0}
+.ld-song .ls-t{font-size:13px;font-weight:800;color:var(--red-d)}
+.ld-song .ls-q{font-size:11px;color:#A9807A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ld-song .ls-go{font-size:11px;font-weight:800;color:var(--red);white-space:nowrap}
+.ld-song.playing{background:#FFE9E2;border-color:var(--gold)}
+/* ==LONGMARCH-END== */
+
+
+
+/* ==ANNIV-CSS-START== */
+/* 主页最下方 · 更多纪念专题入口（低调） */
+.aniv-more{margin:16px 2px 4px;padding:12px 12px 10px;background:linear-gradient(160deg,#FFFCF7,#FBF3EA);border:1px dashed #E6CDBF;border-radius:14px}
+.aniv-more .am-t{font-size:12px;color:#B09A96;font-weight:800;margin-bottom:8px;letter-spacing:.5px}
+.aniv-more .am-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #F0DFD8;border-radius:12px;padding:9px 11px;margin-bottom:7px;cursor:pointer;transition:transform .12s}
+.aniv-more .am-item:active{transform:scale(.985)}
+.aniv-more .am-item:last-child{margin-bottom:0}
+.aniv-more .am-ic{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.aniv-more .am-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.aniv-more .am-tx b{font-size:13px;color:#7A3B32}
+.aniv-more .am-tx small{font-size:10px;color:#B09A96;margin-top:2px}
+.aniv-more .am-go{font-size:16px;color:#C9B2AC}
+/* 纪念专题页 */
+.av-hero{background:linear-gradient(135deg,#8E1B1B,#B6211F 60%,#6E1412);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden;border:1px solid #FFC9B8}
+.av-hero.av-xg{background:linear-gradient(135deg,#0E6E8E,#2E8B9E 60%,#124A66);border-color:#BFE6EF}
+.av-hero .av-star{position:absolute;inset:0;opacity:.22;background-image:radial-gradient(circle,#fff 1px,transparent 1.4px);background-size:18px 18px}
+.av-hero .av-badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.55);border-radius:16px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:1px;position:relative}
+.av-hero .av-t{position:relative;font-size:20px;font-weight:900;margin:8px 0 6px;letter-spacing:.5px}
+.av-hero .av-p{position:relative;font-size:12px;line-height:1.75;opacity:.95}
+.av-back{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#8E1B1B;border:1px solid #F0DFD8;border-radius:18px;padding:6px 14px;font-size:12px;font-weight:800;cursor:pointer;margin-bottom:12px}
+.av-facts{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.av-fact{background:#fff;border:1px solid #F0DFD8;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;cursor:pointer;transition:transform .12s}
+.av-fact:active{transform:scale(.985)}
+.av-fact .av-fc{flex:1;min-width:0}
+.av-fact .av-ft{font-size:13px;font-weight:800;color:#8E1B1B;margin-bottom:3px}
+.av-fact .av-fd{font-size:12px;line-height:1.6;color:#6B5552;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.av-badge-ic{flex:0 0 auto;width:42px;height:42px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 9px rgba(120,30,25,.18)}
+.av-more{font-size:11px;color:#D5322F;font-weight:800;white-space:nowrap}
+.av-pick{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:linear-gradient(100deg,#FFF3EC,#FFFAF6);border:1px solid #F3D9CC;border-radius:12px;padding:11px;margin:4px 0 12px;cursor:pointer;font-size:13px;font-weight:800;color:#A6563F}
+.av-credit{font-size:11px;line-height:1.7;color:#9B8A88;background:#FFF9F4;border:1px dashed #EBD3C8;border-radius:12px;padding:10px;margin-top:10px}
+/* 详情弹层 */
+.av-mask{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(30,20,40,.58);z-index:82;display:none;align-items:flex-end}
+.av-mask.on{display:flex}
+.av-dlg{width:100%;max-height:88%;overflow-y:auto;background:#fff;border-radius:22px 22px 0 0;padding:18px 16px 28px;animation:avUp .28s ease}
+@keyframes avUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.av-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.av-tt{flex:1;min-width:0}
+.av-h-t{font-size:19px;font-weight:900;color:#8E1B1B}
+.av-h-s{font-size:12px;color:#9B8A88;margin-top:2px}
+.av-close{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#F6EFEA;color:#8E1B1B;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.av-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.av-meta span{display:inline-flex;align-items:center;gap:4px;background:#FFF3EC;color:#A6563F;border-radius:14px;padding:5px 11px;font-size:11px;font-weight:700}
+.av-lead{font-size:13px;line-height:1.7;color:#8E5A48;background:linear-gradient(90deg,#FFF4EC,#FFFAF6);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-weight:600}
+.av-quote{background:#FFF6EE;border-left:3px solid #F2B705;border-radius:8px;padding:9px 12px;font-size:13px;color:#A9807A;font-style:italic;margin-bottom:16px}
+.av-sec{font-size:14px;font-weight:800;color:#8E1B1B;margin:16px 0 10px;display:flex;align-items:center;gap:6px}
+.av-sec .bar{width:3px;height:14px;background:#D5322F;border-radius:2px;display:inline-block}
+.av-scene{margin-bottom:12px;padding-left:14px;position:relative}
+.av-scene .sh{font-size:13px;font-weight:800;color:#B6211F;margin-bottom:4px}
+.av-scene .sh:before{content:"";position:absolute;left:0;top:6px;width:7px;height:7px;border-radius:50%;background:#F2B705;box-shadow:0 0 0 3px #FFF3D6}
+.av-scene .sp{font-size:13px;line-height:1.8;color:#5A4644}
+.av-know{background:#F3F8F4;border:1px solid #D8EADB;border-radius:12px;padding:11px 13px;margin-bottom:12px}
+.av-know .kt{font-size:12px;font-weight:800;color:#3E7A55;margin-bottom:5px}
+.av-know .kp{font-size:12px;line-height:1.75;color:#4A6E55}
+.av-think{background:#FFF8EE;border:1px dashed #F0D49A;border-radius:12px;padding:11px 13px;margin-bottom:14px}
+.av-think .tt{font-size:12px;font-weight:800;color:#A9761F;margin-bottom:5px}
+.av-think .tp{font-size:12px;line-height:1.75;color:#8A6B3A}
+.av-play{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;background:linear-gradient(135deg,#E23A34,#B6211F);color:#fff;border-radius:24px;padding:13px;font-size:15px;font-weight:800;cursor:pointer}
+.av-hint{text-align:center;font-size:11px;color:#9B8A88;margin-top:8px}
+.av-song{display:flex;align-items:center;gap:11px;background:linear-gradient(100deg,#FFF3EC,#FFFAF6);border:1px solid #F3D9CC;border-radius:12px;padding:10px 12px;margin-bottom:9px;cursor:pointer}
+.av-song .ls-badge{flex:0 0 auto;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff}
+.av-song .ls-tx{flex:1;min-width:0}
+.av-song .ls-t{font-size:13px;font-weight:800;color:#8E1B1B}
+.av-song .ls-q{font-size:11px;color:#A9807A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.av-song .ls-go{font-size:11px;font-weight:800;color:#D5322F;white-space:nowrap}
+/* ==ANNIV-CSS-END== */
 /* ---------- 通用卡片 ---------- */
 .card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 4px 14px rgba(150,70,60,.08);margin-bottom:12px;border:1px solid #FFF0EA;position:relative;overflow:hidden}
 .sec-title{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:var(--red-d);margin:4px 0 10px}
@@ -118,6 +302,28 @@ body{
 }
 .animal-pick .a.on{border-color:var(--red);box-shadow:0 3px 8px rgba(200,50,40,.2)}
 .animal-pick .a span{font-size:11px;font-weight:700;color:var(--ink);display:block}
+
+/* 衣橱场景与套装（H5） */
+.scene-pick{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.scene-pick .sp{padding:5px 9px;background:rgba(255,255,255,.85);border:2px solid rgba(255,255,255,.5);border-radius:11px;text-align:center;min-width:62px}
+.scene-pick .sp.on{border-color:var(--red);box-shadow:0 2px 7px rgba(200,50,40,.22)}
+.scene-pick .spe{display:block;font-size:19px;line-height:1.1}
+.scene-pick .spn{display:block;font-size:10px;font-weight:700;color:var(--ink)}
+.outfit-card{margin:12px 0;padding:10px 12px;background:linear-gradient(120deg,#FFF3E4,#FFE6DC);border:1px solid #FFD2BE;border-radius:13px}
+.outfit-card .oc-t{font-size:12px;font-weight:800;color:#8E1B1B;margin-bottom:7px}
+.outfit-card .of{display:flex;align-items:center;gap:8px;padding:7px 8px;margin-bottom:6px;background:#fff;border:1px solid #F4E4DC;border-radius:9px}
+.outfit-card .of-ic{font-size:23px}
+.outfit-card .of-main{flex:1;min-width:0}
+.outfit-card .of-row{display:flex;justify-content:space-between}
+.outfit-card .of-n{font-size:12px;font-weight:800;color:#4A2222}
+.outfit-card .of-p{font-size:11px;font-weight:800;color:#C02622}
+.outfit-card .of-tip{display:block;font-size:10px;color:#B99A94;margin:1px 0 4px}
+.outfit-card .of-bar{height:5px;background:#F3E7E2;border-radius:4px;overflow:hidden}
+.outfit-card .of-fill{height:100%;background:linear-gradient(90deg,#F2B705,#D5322F);border-radius:4px}
+.outfit-card .of-btns{text-align:right}
+.outfit-card .of-btn{display:inline-block;margin:2px 0;padding:3px 8px;font-size:10px;font-weight:800;color:#8E1B1B;background:#FFE6DC;border:1px solid #FFD0C5;border-radius:8px}
+.outfit-card .of-btn.gold{color:#fff;background:#D5322F;border-color:#D5322F}
+.outfit-card .of-done{display:block;font-size:10px;font-weight:800;color:#7FB05A}
 .animal-pick svg{width:100%;height:46px;display:block}
 
 .slots{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
@@ -389,6 +595,51 @@ body{
 .tk{width:100%;max-width:420px;background:#FFFDF9;border-radius:18px;padding:18px;border:3px solid #F2B705}
 
 /* ==MUSEUM-CSS-END== */
+
+
+
+
+
+
+
+/* ==HOME-BEAUTY-START== */
+/* 主页氛围：柔和光点背景，去掉单调感（仅 scroll 内容区，不影响状态栏/导航） */
+.scroll{
+  background-color:#FFF9F3;
+  background-image:
+    radial-gradient(circle at 16% 5%, rgba(214,50,47,.07) 0, transparent 30%),
+    radial-gradient(circle at 88% 38%, rgba(242,183,5,.10) 0, transparent 26%),
+    radial-gradient(circle at 26% 86%, rgba(214,50,47,.05) 0, transparent 30%);
+}
+/* 导航栏：底部金色高光线 */
+.navbar::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,transparent,#FFD76A 50%,transparent);opacity:.85}
+/* 长征专题卡：右上柔和光斑，增强质感 */
+.lm-hero::after{content:'';position:absolute;right:-28px;top:-42px;width:160px;height:160px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,215,106,.20),transparent 70%);pointer-events:none}
+/* 地图卡片：更立体投影 + 右上角指北针角标 + 左下角图例 */
+.mapwrap{box-shadow:0 8px 22px rgba(150,70,50,.10)}
+.mapwrap::after{content:'N ↑';position:absolute;right:12px;top:12px;z-index:3;
+  font-size:9px;font-weight:800;color:#B6211F;background:rgba(255,255,255,.92);
+  border:1px solid #FFD9CD;border-radius:10px;padding:3px 8px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+/* 章节卡片：左侧红色渐变彩条 + 更柔和投影；序号徽章加高光 */
+.chap{border-left:4px solid #D5322F;box-shadow:0 5px 16px rgba(150,70,60,.10)}
+.chap.locked{border-left-color:#CCB8B2}
+.chap-no{box-shadow:0 4px 10px rgba(190,40,35,.32),inset 0 1px 0 rgba(255,255,255,.35)}
+/* 打卡说明上方三星分隔线 */
+.note::before{content:'✦　✦　✦';display:block;color:#E3B7AA;font-size:12px;letter-spacing:4px;margin-bottom:8px}
+/* 更多纪念专题区域：轻微投影 */
+.aniv-more{box-shadow:0 4px 14px rgba(150,70,50,.06)}
+/* 窄屏适配：site 卡片中间文字区可收缩，避免 tag 撑出横向滚动 */
+.site > view,.site > div{min-width:0;flex:1 1 auto}
+.site .nm,.site .ad{min-width:0}
+.site .ad{max-width:none}
+@media(max-width:360px){
+  .site{padding:8px;gap:8px}
+  .site .ad{max-width:120px}
+  .tag{padding:2px 6px;font-size:10px}
+}
+/* ==HOME-BEAUTY-END== */
 </style>
 </head>
 <body>
@@ -416,22 +667,44 @@ body{
   <div class="scroll" id="scroll">
     <!-- 地图页 -->
     <div class="pages on" id="page-map">
-      <div class="mapwrap">
+      <!-- ==LM-BANNER-START== -->
+      <div class="lm-hero" id="lmBanner">
+        <div class="lm-star"></div>
+        <span class="lm-badge">🚩 1936 — 2026 · 90 周年</span>
+        <div class="lm-t">长征胜利 90 周年</div>
+        <div class="lm-s">纪念专题 · 《长征组歌》十首与长征故事</div>
+        <div class="lm-p">二万五千里，一曲英雄歌。听《长征组歌》，读懂那段艰难卓绝的岁月。</div>
+        <span class="lm-btn">进入纪念专题 →</span>
+      </div>
+    <!-- ==LM-BANNER-END== -->
+    <div class="mapwrap">
         <div class="locchip off" id="locChip"><span class="dotg"></span><span id="locTxt">点击获取我的位置</span></div>
         <svg viewBox="0 0 340 250" id="miniMap"></svg>
         <div class="mtip" id="mapTip" style="display:none"></div>
       </div>
       <div id="chapters"></div>
       <div class="note">到达地标 300 米范围内即可打卡 · 每处 +10 积分<br>坐标为近似值，正式上线前请在后台校准</div>
+    <!-- ==ANNIV-ENTRY-START== -->
+      <div class="aniv-more">
+        <div class="am-t">更多纪念专题</div>
+        <div class="am-item" onclick="anivOpen('jianjun')"><span class="am-ic" style="background:#B6211F">🎖️</span><span class="am-tx"><b>建军 100 周年</b><small>1927 — 2027 · 人民军队经典歌曲</small></span><span class="am-go">›</span></div>
+        <div class="am-item" onclick="anivOpen('xianggang')"><span class="am-ic" style="background:#2E8B9E">🌸</span><span class="am-tx"><b>香港回归祖国 30 周年</b><small>1997 — 2027 · 家国情怀歌曲</small></span><span class="am-go">›</span></div>
+      </div>
+    <!-- ==ANNIV-ENTRY-END== -->
+
+
+
     </div>
 
     <!-- 衣橱页 -->
     <div class="pages" id="page-shop">
       <div class="card" style="padding:12px">
         <div class="avatar-stage"><div class="bgstars"></div><div id="bigAvatar"></div></div>
+        <div class="scene-pick" id="scenePick"></div>
         <div class="animal-pick" id="animalPick"></div>
         <div class="slots" id="slotRow"></div>
       </div>
+      <div class="outfit-card"><div class="oc-t">👗 套装收集 · 集齐各 +20 ⭐</div><div id="outfitList"></div></div>
       <div class="sec-title"><span class="bar"></span>红色服饰店 <span class="tag" id="shopTag">用积分换装</span><span class="tag sale" id="shopSaleTag"></span></div>
       <div class="ftabs">
         <span class="ft on" id="ftNormal" onclick="shopTab('normal')">常驻款</span>
@@ -456,6 +729,9 @@ body{
         <span class="gt on" id="gtGuess" onclick="gTab('guess')">🎵 猜歌名</span>
         <span class="gt" id="gtQuiz" onclick="gTab('quiz')">📚 红色问答</span>
         <span class="gt" id="gtMuseum" onclick="gTab('museum')">🏛 博物馆探秘</span>
+    <!-- ==QUEST-TAB-START== -->
+        <span class="gt" id="gtQuest" onclick="gTab('quest')">🚩 长征征途</span>
+    <!-- ==QUEST-TAB-END== -->
       </div>
       <div id="gBody"></div>
       <div class="note">游戏所得积分与打卡积分通用，可直接在衣橱兑换红色装扮</div>
@@ -508,8 +784,25 @@ body{
       </div>
       <div class="note">上海红色音乐地图 · 儿童版<br>让每一次走访，都变成一颗闪亮的红星</div>
     </div>
+    <!-- ==LM-PAGE-START== -->
+    <div class="pages" id="page-longmarch">
+      <div class="lm-back" id="lmBack">← 返回地图</div>
+      <div id="lmContent"></div>
+    </div>
+    <!-- ==LM-PAGE-END== -->
+    <!-- ==ANNIV-PAGE-START== -->
+    <div class="pages" id="page-jianjun"><div class="av-back" onclick="anivClose()">← 返回地图</div><div id="anivContent-jianjun"></div></div>
+    <div class="pages" id="page-xianggang"><div class="av-back" onclick="anivClose()">← 返回地图</div><div id="anivContent-xianggang"></div></div>
+    <!-- ==ANNIV-PAGE-END== -->
   </div>
 
+
+  <!-- ==LM-DETAIL-START== -->
+  <div class="lm-dmask" id="lmDMask"><div class="lm-dlg" id="lmDlg"></div></div>
+  <!-- ==LM-DETAIL-END== -->
+  <!-- ==ANNIV-DETAIL-START== -->
+  <div class="av-mask" id="avMask"><div class="av-dlg" id="avDlg"></div></div>
+  <!-- ==ANNIV-DETAIL-END== -->
   <div class="tabbar">
     <div class="tab on" data-go="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>地图</div>
     <div class="tab" data-go="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.4 6.7 19.2l1.1-5.9L3.5 9.2l5.9-.8z"/></svg>衣橱</div>
@@ -681,11 +974,16 @@ const SITES = [
     "audio":""}
 ];
 
-const CLOTHES = [{"id":"flag","slot":"hand","name":"小红旗","price":8,"desc":"挥起来最有精神"},{"id":"bow","slot":"neck","name":"红领结","price":10,"desc":"领口上的一团火"},{"id":"star","slot":"body","name":"红星徽章","price":10,"desc":"别在胸口闪闪亮"},{"id":"hairpin","slot":"head","name":"红星发卡","price":10,"desc":"耳边别一颗小星"},{"id":"sandals","slot":"feet","name":"红军草鞋","price":12,"desc":"走过长长的路"},{"id":"scarf","slot":"neck","name":"红领巾","price":12,"desc":"少先队员的标志"},{"id":"horn","slot":"hand","name":"金色小喇叭","price":12,"desc":"嘀嘀嗒嗒吹起来"},{"id":"cap","slot":"head","name":"小红军帽","price":14,"desc":"帽檐上有一颗星"},{"id":"boots","slot":"feet","name":"红星靴","price":14,"desc":"踩出整齐的脚步"},{"id":"bottle","slot":"body","name":"红军水壶","price":14,"desc":"行军路上不离身"},{"id":"bugle","slot":"hand","name":"军号挂饰","price":15,"desc":"冲锋号一响就向前"},{"id":"muffer","slot":"neck","name":"红围巾","price":15,"desc":"冬天也暖洋洋"},{"id":"phone","slot":"head","name":"金色耳机","price":16,"desc":"随时听红色旋律"},{"id":"spear","slot":"hand","name":"红缨枪","price":18,"desc":"红缨一抖真威风"},{"id":"bag","slot":"body","name":"音符书包","price":18,"desc":"装着满满的歌"},{"id":"coat","slot":"body","name":"小红军服","price":20,"desc":"整整齐齐真神气"},{"id":"drum","slot":"body","name":"小红鼓","price":22,"desc":"咚咚咚，鼓号队"},{"id":"wand","slot":"hand","name":"星星魔法棒","price":24,"desc":"挥一挥，红星飞"},{"id":"cape","slot":"body","name":"红色披风","price":26,"desc":"风一吹就飘起来"},{"id":"medal","slot":"body","name":"金色勋章","price":28,"desc":"最高荣誉的象征"},{"id":"festcap","slot":"head","name":"新年尖顶帽","price":12,"desc":"帽尖上有一颗白绒球","festival":"newyear"},{"id":"cotton","slot":"body","name":"新春红棉袄","price":22,"desc":"白毛边，红彤彤","festival":"spring"},{"id":"may4","slot":"head","name":"五四青年帽","price":14,"desc":"青年先锋的象征","festival":"youth"},{"id":"balloon","slot":"hand","name":"六一红气球","price":10,"desc":"飘在手中的快乐","festival":"child"},{"id":"party","slot":"body","name":"七一金徽章","price":20,"desc":"镰刀锤头闪金光","festival":"party"},{"id":"cornet","slot":"hand","name":"八一银小号","price":16,"desc":"吹响胜利的号角","festival":"army"},{"id":"flower","slot":"body","name":"祭英烈小白花","price":8,"desc":"一朵白花寄哀思","festival":"martyr"},{"id":"nflag","slot":"hand","name":"国庆华表旗","price":18,"desc":"金顶旗杆，迎风招展","festival":"national"}];
+const CLOTHES = [{"id":"flag","slot":"hand","name":"小红旗","price":8,"desc":"挥起来最有精神"},{"id":"bow","slot":"neck","name":"红领结","price":10,"desc":"领口上的一团火"},{"id":"star","slot":"body","name":"红星徽章","price":10,"desc":"别在胸口闪闪亮"},{"id":"hairpin","slot":"head","name":"红星发卡","price":10,"desc":"耳边别一颗小星"},{"id":"sandals","slot":"feet","name":"红军草鞋","price":12,"desc":"走过长长的路"},{"id":"scarf","slot":"neck","name":"红领巾","price":12,"desc":"少先队员的标志"},{"id":"horn","slot":"hand","name":"金色小喇叭","price":12,"desc":"嘀嘀嗒嗒吹起来"},{"id":"cap","slot":"head","name":"小红军帽","price":14,"desc":"帽檐上有一颗星"},{"id":"boots","slot":"feet","name":"红星靴","price":14,"desc":"踩出整齐的脚步"},{"id":"bottle","slot":"body","name":"红军水壶","price":14,"desc":"行军路上不离身"},{"id":"bugle","slot":"hand","name":"军号挂饰","price":15,"desc":"冲锋号一响就向前"},{"id":"muffer","slot":"neck","name":"红围巾","price":15,"desc":"冬天也暖洋洋"},{"id":"phone","slot":"head","name":"金色耳机","price":16,"desc":"随时听红色旋律"},{"id":"spear","slot":"hand","name":"红缨枪","price":18,"desc":"红缨一抖真威风"},{"id":"bag","slot":"body","name":"音符书包","price":18,"desc":"装着满满的歌"},{"id":"coat","slot":"body","name":"小红军服","price":20,"desc":"整整齐齐真神气"},{"id":"drum","slot":"body","name":"小红鼓","price":22,"desc":"咚咚咚，鼓号队"},{"id":"wand","slot":"hand","name":"星星魔法棒","price":24,"desc":"挥一挥，红星飞"},{"id":"cape","slot":"body","name":"红色披风","price":26,"desc":"风一吹就飘起来"},{"id":"medal","slot":"body","name":"金色勋章","price":28,"desc":"最高荣誉的象征"},{"id":"beret","slot":"head","name":"音乐贝雷帽","price":16,"desc":"小小指挥家的标志"},{"id":"tie","slot":"neck","name":"演出领结","price":14,"desc":"上台前系得端端正正"},{"id":"vest","slot":"body","name":"红色马甲","price":20,"desc":"整齐又精神的演出服"},{"id":"guitar","slot":"body","name":"小小吉他","price":24,"desc":"弹起心中的红色旋律"},{"id":"batton","slot":"hand","name":"指挥棒","price":18,"desc":"一挥就有乐章响起"},{"id":"shoes","slot":"feet","name":"演出小皮鞋","price":16,"desc":"踩出轻快的节拍"},{"id":"festcap","slot":"head","name":"新年尖顶帽","price":12,"desc":"帽尖上有一颗白绒球","festival":"newyear"},{"id":"cotton","slot":"body","name":"新春红棉袄","price":22,"desc":"白毛边，红彤彤","festival":"spring"},{"id":"may4","slot":"head","name":"五四青年帽","price":14,"desc":"青年先锋的象征","festival":"youth"},{"id":"balloon","slot":"hand","name":"六一红气球","price":10,"desc":"飘在手中的快乐","festival":"child"},{"id":"party","slot":"body","name":"七一金徽章","price":20,"desc":"镰刀锤头闪金光","festival":"party"},{"id":"cornet","slot":"hand","name":"八一银小号","price":16,"desc":"吹响胜利的号角","festival":"army"},{"id":"flower","slot":"body","name":"祭英烈小白花","price":8,"desc":"一朵白花寄哀思","festival":"martyr"},{"id":"nflag","slot":"hand","name":"国庆华表旗","price":18,"desc":"金顶旗杆，迎风招展","festival":"national"}];
+
+const ANIMALS = [{"k":"cat","n":"小猫","em":"🐱","ear":"pointy","colors":{"head":"#FFDCAE","body":"#FFCB8E","inner":"#FFB9B0","eye":"#3A2A22"}},{"k":"panda","n":"熊猫","em":"🐼","ear":"round","colors":{"head":"#FFFFFF","body":"#FFFFFF","inner":"#2E2A2A","eye":"#2E2A2A"}},{"k":"rabbit","n":"兔子","em":"🐰","ear":"long","colors":{"head":"#FFFFFF","body":"#FFF4F0","inner":"#FFB9C6","eye":"#3A2A22"}},{"k":"bear","n":"小熊","em":"🐻","ear":"round","colors":{"head":"#C8946B","body":"#BB845C","inner":"#E9B892","eye":"#3A2A22"}},{"k":"fox","n":"小狐狸","em":"🦊","ear":"pointy","colors":{"head":"#F0924C","body":"#E07F3B","inner":"#FFD7B0","eye":"#3A2A22"}},{"k":"tiger","n":"小老虎","em":"🐯","ear":"round","colors":{"head":"#F3B64B","body":"#EAA637","inner":"#FFDCA8","eye":"#3A2A22"}}];
+const ANIMAL_MAP = {}; ANIMALS.forEach(a=>{ ANIMAL_MAP[a.k]=a; });
+const SCENES = [{"k":"star","n":"星空舞台","em":"🌌","bg":"linear-gradient(180deg,#2B2350,#5B3A7A)","ink":"#FFE9A8"},{"k":"red","n":"红色展厅","em":"🏛️","bg":"linear-gradient(180deg,#FFEDE3,#FFF7EE)","ink":"#8E1B1B"},{"k":"grass","n":"阳光草地","em":"🌿","bg":"linear-gradient(180deg,#DFF3D2,#F4FBE8)","ink":"#3E6B2E"},{"k":"stage","n":"演出舞台","em":"🎤","bg":"linear-gradient(180deg,#3A1E2E,#7A2E42)","ink":"#FFD76B"}];
+const OUTFITS = [{"k":"hero","n":"小红军","em":"🚩","items":{"head":"cap","neck":"scarf","body":"coat","hand":"flag","feet":"boots"},"reward":20,"tip":"一身正气，重走长征路"},{"k":"music","n":"小小指挥","em":"🎼","items":{"head":"beret","neck":"tie","body":"vest","hand":"batton","feet":"shoes"},"reward":20,"tip":"站上舞台，指挥红色乐章"},{"k":"star","n":"星光少年","em":"⭐","items":{"head":"hairpin","neck":"bow","body":"star","hand":"wand","feet":"shoes"},"reward":20,"tip":"佩戴红星，闪闪发光"},{"k":"fest","n":"节日盛装","em":"🎊","items":{"head":"festcap","neck":"muffer","body":"cotton","hand":"balloon","feet":"boots"},"reward":20,"tip":"逢年过节，红红火火"}];
 
 const SLOTNAME = {"head":"头部","neck":"颈部","body":"身体","hand":"手部","feet":"脚部"};
 
-const CLOTH_EMOJI = {"flag":"🚩","bow":"🎀","star":"⭐","hairpin":"✨","sandals":"🩴","scarf":"🟥","horn":"📯","cap":"🧢","boots":"🥾","bottle":"🚰","bugle":"🎺","muffer":"🧣","phone":"🎧","spear":"🔱","bag":"🎒","coat":"👕","drum":"🥁","wand":"🪄","cape":"🦸","medal":"🏅","festcap":"🎅","cotton":"🧧","may4":"🎓","balloon":"🎈","party":"🔆","cornet":"🎖️","flower":"🕊️","nflag":"🇨🇳"};
+const CLOTH_EMOJI = {"flag":"🚩","bow":"🎀","star":"⭐","hairpin":"✨","sandals":"🩴","scarf":"🟥","horn":"📯","cap":"🧢","boots":"🥾","bottle":"🚰","bugle":"🎺","muffer":"🧣","phone":"🎧","spear":"🔱","bag":"🎒","coat":"👕","drum":"🥁","wand":"🪄","cape":"🦸","medal":"🏅","beret":"🎩","tie":"🎗️","vest":"🦺","guitar":"🎸","batton":"🪄","shoes":"👞","festcap":"🎅","cotton":"🧧","may4":"🎓","balloon":"🎈","party":"🔆","cornet":"🎖️","flower":"🕊️","nflag":"🇨🇳"};
 
 const FESTIVALS = {"newyear":{"name":"元旦","ic":"🎊","from":"12-28","to":"01-05","tip":"新年新气象，红星照前程"},"spring":{"name":"春节","ic":"🧧","from":"01-20","to":"02-15","tip":"穿上红棉袄，过个红火年","years":{"2026":["02-10","02-26"],"2027":["01-30","02-15"],"2028":["01-20","02-06"],"2029":["02-06","02-22"]}},"youth":{"name":"五四青年节","ic":"🎓","from":"04-28","to":"05-10","tip":"青春向党，强国有我"},"child":{"name":"六一儿童节","ic":"🎈","from":"05-28","to":"06-07","tip":"红气球飘起来，快乐飞满天"},"party":{"name":"七一建党节","ic":"🔆","from":"06-28","to":"07-07","tip":"一颗红心，永远向党"},"army":{"name":"八一建军节","ic":"🎖️","from":"07-28","to":"08-07","tip":"向最可爱的人致敬"},"martyr":{"name":"烈士纪念日","ic":"🕯️","from":"09-28","to":"09-30","tip":"一朵小白花，献给英烈"},"national":{"name":"国庆节","ic":"🇨🇳","from":"09-25","to":"10-10","tip":"五星红旗，我为你骄傲"}};
 
@@ -816,7 +1114,7 @@ function todayText(date) {
 
 /* ===================== 状态 ===================== */
 const KEY = 'srmm_v1';
-const def = () => ({nick:'小音乐家', animal:'cat', pts:0, visited:{}, owned:[], eq:{head:null,neck:null,body:null,hand:null,feet:null}, mel:[], chReward:{}, museum:{visited:{},sparkles:{},gift:false}, pending:{}, parentCode:'', parentNick:'', needReview:false, demo:true, sound:true});
+const def = () => ({nick:'小音乐家', animal:'cat', pts:0, visited:{}, owned:[], eq:{head:null,neck:null,body:null,hand:null,feet:null}, mel:[], chReward:{}, museum:{visited:{},sparkles:{},gift:false}, pending:{}, parentCode:'', parentNick:'', needReview:false, demo:true, sound:true, scene:'red', outfitReward:{}});
 let S = def();
 try{ const raw = JSON.parse(localStorage.getItem(KEY)); if(raw) S = Object.assign(def(), raw); }catch(e){}
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
@@ -833,168 +1131,226 @@ const BADGES = [
   {id:'dress', ic:'👕', nm:'时尚达人', ds:'拥有 3 件服饰', ok:()=>S.owned.length>=3}
 ];
 
-/* ===================== 卡通形象 SVG ===================== */
+/* ==WARDROBE-V2-START== */
+/* ===================== 卡通形象 SVG（统一配置版，三端共用 ear 分类） ===================== */
+/* 颜色明暗微调：给扁平色块增加立体渐变；uid 为每个 SVG 实例生成唯一渐变 id，避免多头像互相串色 */
+function shade(hex, amt){
+  var h = String(hex).replace('#','');
+  if(h.length===3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  var r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
+  r=Math.max(0,Math.min(255,r+amt)); g=Math.max(0,Math.min(255,g+amt)); b=Math.max(0,Math.min(255,b+amt));
+  return '#'+[r,g,b].map(function(v){ return ('0'+v.toString(16)).slice(-2); }).join('');
+}
+var _svgUid = 0;
+function svgid(p){ _svgUid++; return p + _svgUid; }
 function face(a){
-  const g = {
-    cat:{body:'#FFCB8E', head:'#FFDCAE', inner:'#FFB9B0',
-      ear:`<path d="M44 46 L40 12 L74 34 Z" fill="#FFDCAE"/><path d="M49 42 L48 21 L68 34 Z" fill="#FFB9B0"/>
-           <path d="M116 46 L120 12 L86 34 Z" fill="#FFDCAE"/><path d="M111 42 L112 21 L92 34 Z" fill="#FFB9B0"/>
-           <path d="M60 50 l6 -8 l6 8" stroke="#E8A26B" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-      face:`<ellipse cx="66" cy="78" rx="6" ry="7.5" fill="#3A2A22"/><circle cx="68" cy="75" r="2.2" fill="#fff"/>
-            <ellipse cx="94" cy="78" rx="6" ry="7.5" fill="#3A2A22"/><circle cx="96" cy="75" r="2.2" fill="#fff"/>
-            <path d="M74 92 q6 6 12 0" stroke="#3A2A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-            <ellipse cx="54" cy="90" rx="8" ry="5" fill="#FFA9A0" opacity=".6"/>
-            <ellipse cx="106" cy="90" rx="8" ry="5" fill="#FFA9A0" opacity=".6"/>
-            <path d="M44 84 l-16 -4 M44 92 l-16 2 M116 84 l16 -4 M116 92 l16 2" stroke="#E8A26B" stroke-width="2" stroke-linecap="round"/>`},
-    panda:{body:'#FFFFFF', head:'#FFFFFF', inner:'#333',
-      ear:`<circle cx="48" cy="34" r="17" fill="#2E2A2A"/><circle cx="112" cy="34" r="17" fill="#2E2A2A"/>`,
-      face:`<ellipse cx="64" cy="78" rx="13" ry="15" fill="#2E2A2A" transform="rotate(-15 64 78)"/>
-            <ellipse cx="96" cy="78" rx="13" ry="15" fill="#2E2A2A" transform="rotate(15 96 78)"/>
-            <circle cx="66" cy="77" r="5.5" fill="#fff"/><circle cx="94" cy="77" r="5.5" fill="#fff"/>
-            <circle cx="67" cy="78" r="2.6" fill="#2E2A2A"/><circle cx="95" cy="78" r="2.6" fill="#2E2A2A"/>
-            <ellipse cx="80" cy="96" rx="6" ry="4.5" fill="#2E2A2A"/>
-            <path d="M74 104 q6 5 12 0" stroke="#2E2A2A" stroke-width="2.6" fill="none" stroke-linecap="round"/>`},
-    rabbit:{body:'#FFF4F0', head:'#FFFFFF', inner:'#FFB9C6',
-      ear:`<ellipse cx="60" cy="24" rx="12" ry="30" fill="#FFFFFF" transform="rotate(-10 60 24)"/>
-           <ellipse cx="60" cy="26" rx="6.5" ry="22" fill="#FFB9C6" transform="rotate(-10 60 26)"/>
-           <ellipse cx="100" cy="24" rx="12" ry="30" fill="#FFFFFF" transform="rotate(10 100 24)"/>
-           <ellipse cx="100" cy="26" rx="6.5" ry="22" fill="#FFB9C6" transform="rotate(10 100 26)"/>`,
-      face:`<ellipse cx="66" cy="80" rx="6" ry="7.5" fill="#3A2A22"/><circle cx="68" cy="77" r="2.2" fill="#fff"/>
-            <ellipse cx="94" cy="80" rx="6" ry="7.5" fill="#3A2A22"/><circle cx="96" cy="77" r="2.2" fill="#fff"/>
-            <path d="M80 92 l-5 4 l10 0 Z" fill="#FF8FA3"/>
-            <path d="M80 96 q-5 6 -9 1 M80 96 q5 6 9 1" stroke="#3A2A22" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-            <rect x="75" y="100" width="10" height="7" rx="2" fill="#fff" stroke="#EBC9C4" stroke-width="1.2"/>
-            <ellipse cx="50" cy="92" rx="8" ry="5" fill="#FFB9C6" opacity=".7"/>
-            <ellipse cx="110" cy="92" rx="8" ry="5" fill="#FFB9C6" opacity=".7"/>`}
-  }[a];
-  return g;
+  var cfg = (typeof ANIMAL_MAP!=='undefined' && ANIMAL_MAP[a]) || ANIMAL_MAP.cat;
+  var c = cfg.colors;
+  var ear = cfg.ear, earSvg = '';
+  if(ear==='pointy'){
+    earSvg = '<path d="M44 46 L40 12 L74 34 Z" fill="'+c.head+'"/><path d="M49 42 L48 21 L68 34 Z" fill="'+c.inner+'"/>'+
+             '<path d="M116 46 L120 12 L86 34 Z" fill="'+c.head+'"/><path d="M111 42 L112 21 L92 34 Z" fill="'+c.inner+'"/>';
+  } else if(ear==='round'){
+    earSvg = '<circle cx="47" cy="30" r="16" fill="'+c.head+'"/><circle cx="47" cy="30" r="9" fill="'+c.inner+'"/>'+
+             '<circle cx="113" cy="30" r="16" fill="'+c.head+'"/><circle cx="113" cy="30" r="9" fill="'+c.inner+'"/>';
+  } else {
+    earSvg = '<ellipse cx="60" cy="26" rx="12" ry="30" fill="'+c.head+'" transform="rotate(-10 60 26)"/>'+
+             '<ellipse cx="60" cy="28" rx="6.5" ry="22" fill="'+c.inner+'" transform="rotate(-10 60 28)"/>'+
+             '<ellipse cx="100" cy="26" rx="12" ry="30" fill="'+c.head+'" transform="rotate(10 100 26)"/>'+
+             '<ellipse cx="100" cy="28" rx="6.5" ry="22" fill="'+c.inner+'" transform="rotate(10 100 28)"/>';
+  }
+  var f;
+  if(a==='panda'){
+    f = '<ellipse cx="64" cy="78" rx="13" ry="15" fill="#2E2A2A" transform="rotate(-15 64 78)"/>'+
+        '<ellipse cx="96" cy="78" rx="13" ry="15" fill="#2E2A2A" transform="rotate(15 96 78)"/>'+
+        '<circle cx="66" cy="77" r="5.5" fill="#fff"/><circle cx="94" cy="77" r="5.5" fill="#fff"/>'+
+        '<circle cx="67" cy="78" r="2.6" fill="#2E2A2A"/><circle cx="95" cy="78" r="2.6" fill="#2E2A2A"/>'+
+        '<ellipse cx="80" cy="96" rx="6" ry="4.5" fill="#2E2A2A"/>'+
+        '<path d="M74 104 q6 5 12 0" stroke="#2E2A2A" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  } else if(a==='tiger'){
+    f = '<ellipse cx="64" cy="78" rx="12" ry="14" fill="#8A5A28" transform="rotate(-15 64 78)"/>'+
+        '<ellipse cx="96" cy="78" rx="12" ry="14" fill="#8A5A28" transform="rotate(15 96 78)"/>'+
+        '<circle cx="66" cy="77" r="5" fill="#fff"/><circle cx="94" cy="77" r="5" fill="#fff"/>'+
+        '<circle cx="67" cy="78" r="2.4" fill="#3A2A22"/><circle cx="95" cy="78" r="2.4" fill="#3A2A22"/>'+
+        '<path d="M40 82 l12 3 M42 90 l11 2 M130 82 l-12 3 M128 90 l-11 2" stroke="#7A4E22" stroke-width="2.6" stroke-linecap="round"/>'+
+        '<ellipse cx="80" cy="96" rx="6" ry="4.5" fill="#8A4A28"/>'+
+        '<path d="M74 104 q6 5 12 0" stroke="#3A2A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  } else if(a==='rabbit'){
+    f = '<ellipse cx="66" cy="80" rx="6" ry="7.5" fill="#3A2A22"/><circle cx="68" cy="77" r="2.2" fill="#fff"/>'+
+        '<ellipse cx="94" cy="80" rx="6" ry="7.5" fill="#3A2A22"/><circle cx="96" cy="77" r="2.2" fill="#fff"/>'+
+        '<path d="M80 92 l-5 4 l10 0 Z" fill="#FF8FA3"/>'+
+        '<path d="M80 96 q-5 6 -9 1 M80 96 q5 6 9 1" stroke="#3A2A22" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+
+        '<rect x="75" y="100" width="10" height="7" rx="2" fill="#fff" stroke="#EBC9C4" stroke-width="1.2"/>'+
+        '<ellipse cx="50" cy="92" rx="8" ry="5" fill="#FFB9C6" opacity=".7"/><ellipse cx="110" cy="92" rx="8" ry="5" fill="#FFB9C6" opacity=".7"/>';
+  } else if(a==='fox'){
+    f = '<path d="M50 70 L80 92 L50 100 Z" fill="#FFF2E6" opacity=".92"/><path d="M110 70 L80 92 L110 100 Z" fill="#FFF2E6" opacity=".92"/>'+
+        '<ellipse cx="66" cy="80" rx="6" ry="7.5" fill="#3A2A22"/><circle cx="68" cy="77" r="2.2" fill="#fff"/>'+
+        '<ellipse cx="94" cy="80" rx="6" ry="7.5" fill="#3A2A22"/><circle cx="96" cy="77" r="2.2" fill="#fff"/>'+
+        '<path d="M75 96 l5 -5 l5 5 l-5 4 Z" fill="#3A2A22"/>'+
+        '<path d="M80 100 q-5 5 -9 0 M80 100 q5 5 9 0" stroke="#3A2A22" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  } else { // cat / bear
+    f = '<ellipse cx="66" cy="78" rx="6" ry="7.5" fill="#3A2A22"/><circle cx="68" cy="75" r="2.2" fill="#fff"/>'+
+        '<ellipse cx="94" cy="78" rx="6" ry="7.5" fill="#3A2A22"/><circle cx="96" cy="75" r="2.2" fill="#fff"/>'+
+        '<path d="M74 92 q6 6 12 0" stroke="#3A2A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>'+
+        '<ellipse cx="54" cy="90" rx="8" ry="5" fill="#FFA9A0" opacity=".6"/><ellipse cx="106" cy="90" rx="8" ry="5" fill="#FFA9A0" opacity=".6"/>';
+    if(a==='cat'){
+      f += '<path d="M76 86 l4 -4 l4 4 Z" fill="#E8756B"/>'+
+           '<path d="M44 84 l-16 -4 M44 92 l-16 2 M116 84 l16 -4 M116 92 l16 2" stroke="#E8A26B" stroke-width="2" stroke-linecap="round"/>';
+    } else { // bear 口鼻
+      f += '<ellipse cx="80" cy="88" rx="7" ry="5" fill="#F0D8C0"/><ellipse cx="80" cy="85" rx="3" ry="2.2" fill="#6E4A32"/>';
+    }
+  }
+  // 精致化：主体色 + 高光/阴影渐变色 + 柔和描边；统一往暖色调，和红色主题协调
+  return {
+    body:c.body, head:c.head, inner:c.inner, eye:c.eye, ear:earSvg, face:f,
+    headHi:shade(c.head,26), headLo:shade(c.head,-22),
+    bodyHi:shade(c.body,20), bodyLo:shade(c.body,-20),
+    innerHi:shade(c.inner,14),
+    line:shade(c.head,-42)
+  };
 }
 const ART = {
-  cap:`<g><path d="M38 56 q42 -46 84 0 l0 10 q-42 -22 -84 0 Z" fill="#D5322F"/>
-       <path d="M34 62 q46 12 92 0 l0 8 q-46 14 -92 0 Z" fill="#B6211F"/>
-       <path d="M80 18 l6 12 l13 2 l-9.5 9 l2.5 13 l-12 -6.5 l-12 6.5 l2.5 -13 l-9.5 -9 l13 -2 Z" fill="#F2B705"/></g>`,
-  phone:`<g><path d="M34 76 a46 46 0 0 1 92 0" fill="none" stroke="#F2B705" stroke-width="7" stroke-linecap="round"/>
-         <rect x="24" y="68" width="18" height="28" rx="8" fill="#F2B705"/><rect x="118" y="68" width="18" height="28" rx="8" fill="#F2B705"/>
-         <rect x="28" y="74" width="10" height="16" rx="5" fill="#C62828"/><rect x="122" y="74" width="10" height="16" rx="5" fill="#C62828"/></g>`,
-  scarf:`<g><path d="M50 112 L130 112 L90 156 Z" fill="#E23A3A"/>
-         <path d="M50 112 q40 12 80 0 l0 -8 q-40 12 -80 0 Z" fill="#C62828"/>
-         <path d="M86 112 l8 8 l-8 8 l-8 -8 Z" fill="#F2B705" opacity=".9"/></g>`,
-  muffer:`<g><path d="M42 110 q38 20 76 0 l4 16 q-42 22 -84 0 Z" fill="#D93B3B"/>
-          <path d="M46 126 l14 34 l16 -8 l-8 -26 Z" fill="#C62828"/>
-          <path d="M42 110 q38 20 76 0" fill="none" stroke="#FFE0D5" stroke-width="3" stroke-linecap="round"/></g>`,
-  coat:`<g><path d="M52 116 L108 116 L120 172 L40 172 Z" fill="#D5322F"/>
-        <path d="M52 116 L80 132 L108 116 L96 110 L64 110 Z" fill="#FFE9E3"/>
-        <rect x="76" y="132" width="8" height="8" rx="4" fill="#F2B705"/><rect x="76" y="150" width="8" height="8" rx="4" fill="#F2B705"/>
-        <path d="M40 172 L120 172" stroke="#B6211F" stroke-width="6"/></g>`,
-  star:`<g><circle cx="58" cy="136" r="15" fill="#D5322F"/><circle cx="58" cy="136" r="11" fill="#F2B705"/>
-        <path d="M58 128 l2.6 5.4 l5.9.8 l-4.3 4.1 l1.1 5.9 l-5.3 -2.9 l-5.3 2.9 l1.1 -5.9 l-4.3 -4.1 l5.9 -.8 Z" fill="#C62828"/></g>`,
-  bag:`<g><path d="M96 118 q18 -10 34 4" fill="none" stroke="#A9714A" stroke-width="5" stroke-linecap="round"/>
-       <rect x="104" y="136" width="42" height="34" rx="9" fill="#C58A5C"/>
-       <rect x="112" y="144" width="26" height="18" rx="5" fill="#A9714A"/>
-       <text x="125" y="160" font-size="16" fill="#D5322F" text-anchor="middle">♪</text></g>`,
-  cape:`<g><path d="M26 112 L134 112 L152 178 L8 178 Z" fill="#D5322F"/>
-        <path d="M26 112 L134 112 L128 122 L32 122 Z" fill="#B6211F"/>
-        <circle cx="16" cy="170" r="4" fill="#F2B705"/><circle cx="144" cy="170" r="4" fill="#F2B705"/></g>`,
-  flag:`<g><rect x="126" y="106" width="5" height="76" rx="2.5" fill="#8B5A2B"/>
-        <path d="M131 108 L166 118 L131 130 Z" fill="#D5322F"/>
-        <path d="M138 114 l1.6 3.3 l3.6.5 l-2.6 2.5 l.6 3.6 l-3.2 -1.7 l-3.2 1.7 l.6 -3.6 l-2.6 -2.5 l3.6 -.5 Z" fill="#F2B705"/></g>`,
-  bugle:`<g><path d="M124 118 l30 -12 l6 10 l-30 12 Z" fill="#F2B705"/>
-         <path d="M154 106 l14 -6 l8 14 l-14 6 Z" fill="#FFCE4A"/>
-         <circle cx="128" cy="140" r="7" fill="#D5322F"/>
-         <path d="M118 132 q10 14 22 16" fill="none" stroke="#D5322F" stroke-width="4" stroke-linecap="round"/></g>`,
-  wand:`<g><rect x="124" y="140" width="30" height="6" rx="3" fill="#C62828" transform="rotate(-40 139 143)"/>
-        <path d="M152 104 l5 10 l11 1.5 l-8 7.6 l2 11 l-10 -5.3 l-10 5.3 l2 -11 l-8 -7.6 l11 -1.5 Z" fill="#F2B705"/>
-        <circle cx="146" cy="112" r="2.5" fill="#fff" opacity=".8"/></g>`,
-
-  /* --- 新增：头部 --- */
-  hairpin:`<g><path d="M106 40 l16 -7 l3 5 l-16 7 Z" fill="#D5322F"/>
-    <path d="M126 24 l3.6 7.4 l8.2 .9 l-5.9 5.6 l1.4 8 l-7.3 -3.9 l-7.3 3.9 l1.4 -8 l-5.9 -5.6 l8.2 -.9 Z" fill="#F2B705"/></g>`,
-  /* --- 新增：颈部 --- */
-  bow:`<g><path d="M80 120 L56 111 L56 129 Z" fill="#E23A3A"/><path d="M80 120 L104 111 L104 129 Z" fill="#E23A3A"/>
-    <rect x="73" y="115" width="14" height="11" rx="3" fill="#C62828"/></g>`,
-  /* --- 新增：身体 --- */
-  bottle:`<g><rect x="34" y="130" width="26" height="36" rx="9" fill="#7A8B5C" stroke="#5E6E45" stroke-width="2"/>
-    <rect x="44" y="123" width="11" height="9" rx="3" fill="#5E6E45"/><rect x="32" y="143" width="30" height="7" rx="2" fill="#D5322F"/></g>`,
-  drum:`<g><rect x="40" y="134" width="76" height="36" rx="11" fill="#D5322F" stroke="#F2B705" stroke-width="4"/>
-    <path d="M48 150 h60" stroke="#FFE9C9" stroke-width="4" stroke-dasharray="6 7"/></g>`,
-  medal:`<g><path d="M70 126 L90 126 L85 146 L75 146 Z" fill="#D5322F"/>
-    <circle cx="80" cy="156" r="15" fill="#F2B705" stroke="#D5322F" stroke-width="3"/>
-    <text x="80" y="162" font-size="16" fill="#C02622" text-anchor="middle">★</text></g>`,
-  /* --- 新增：手部 --- */
-  horn:`<g><path d="M116 126 l28 -11 l6 10 l-28 11 Z" fill="#F2B705"/>
-    <path d="M144 115 l16 -7 l8 14 l-16 7 Z" fill="#FFCE4A"/>
-    <rect x="110" y="138" width="10" height="8" rx="3" fill="#D5322F"/></g>`,
-  spear:`<g><rect x="136" y="70" width="6" height="108" rx="3" fill="#8B5A2B"/>
-    <path d="M139 54 l10 22 l-20 0 Z" fill="#C9CDD2"/>
-    <ellipse cx="139" cy="80" rx="12" ry="8" fill="#D5322F"/></g>`,
-  /* --- 新增：脚部 --- */
-  boots:`<g><path d="M50 156 h28 v16 q0 12 -14 12 q-14 0 -14 -12 Z" fill="#C62828"/>
-    <path d="M92 156 h28 v16 q0 12 -14 12 q-14 0 -14 -12 Z" fill="#C62828"/>
-    <text x="64" y="174" font-size="12" fill="#F2B705" text-anchor="middle">★</text>
-    <text x="106" y="174" font-size="12" fill="#F2B705" text-anchor="middle">★</text></g>`,
-  sandals:`<g><ellipse cx="62" cy="172" rx="18" ry="8" fill="#D9A441"/><ellipse cx="100" cy="172" rx="18" ry="8" fill="#D9A441"/>
-    <rect x="48" y="169" width="28" height="4" rx="2" fill="#B8862F"/><rect x="86" y="169" width="28" height="4" rx="2" fill="#B8862F"/></g>`,
-
-  /* --- 节日限定：元旦新年帽 / 五四青年帽（头部） --- */
-  festcap:`<g><path d="M102 4 L132 48 L72 48 Z" fill="#D5322F"/>
-    <path d="M72 48 q30 10 60 0 l0 8 q-30 12 -60 0 Z" fill="#FFF5EA"/>
-    <circle cx="102" cy="6" r="9" fill="#FFF5EA"/></g>`,
-  may4:`<g><path d="M40 62 a40 40 0 0 1 80 0 Z" fill="#C02622"/>
-    <path d="M36 60 q44 14 88 0 l-8 10 q-36 10 -72 0 Z" fill="#8E1B1B"/>
-    <path d="M80 30 l3 6 l6.6.8 l-4.8 4.6 l1.2 6.6 l-6 -3.2 l-6 3.2 l1.2 -6.6 l-4.8 -4.6 l6.6 -.8 Z" fill="#F2B705"/></g>`,
-  /* --- 节日限定：红棉袄 / 金徽章 / 小白花（身体） --- */
-  cotton:`<g><path d="M46 116 L114 116 L126 176 L34 176 Z" fill="#D5322F"/>
-    <path d="M46 116 q34 16 68 0 l0 -7 q-34 16 -68 0 Z" fill="#FFF5EA"/>
-    <circle cx="80" cy="146" r="5" fill="#F2B705"/>
-    <path d="M34 174 q46 -12 92 0 l0 12 q-46 -10 -92 0 Z" fill="#FFF5EA"/></g>`,
-  party:`<g><circle cx="58" cy="136" r="17" fill="#F2B705" stroke="#C02622" stroke-width="2.5"/>
-    <rect x="55" y="127" width="5" height="15" rx="1.5" fill="#C02622" transform="rotate(18 57 135)"/>
-    <path d="M49 143 q10 -11 19 -2" fill="none" stroke="#C02622" stroke-width="3" stroke-linecap="round"/></g>`,
-  flower:`<g><circle cx="52" cy="130" r="8" fill="#fff" stroke="#E4DEDE"/><circle cx="66" cy="130" r="8" fill="#fff" stroke="#E4DEDE"/>
-    <circle cx="52" cy="144" r="8" fill="#fff" stroke="#E4DEDE"/><circle cx="66" cy="144" r="8" fill="#fff" stroke="#E4DEDE"/>
-    <circle cx="59" cy="137" r="6" fill="#F2B705"/></g>`,
-  /* --- 节日限定：红气球 / 银小号 / 华表旗（手部） --- */
-  balloon:`<g><ellipse cx="26" cy="92" rx="18" ry="21" fill="#E8403A"/>
-    <path d="M26 113 q4 22 10 36" fill="none" stroke="#B6211F" stroke-width="2"/>
-    <ellipse cx="19" cy="84" rx="5" ry="6" fill="#fff" opacity=".55"/></g>`,
-  cornet:`<g><path d="M116 126 l28 -11 l6 10 l-28 11 Z" fill="#C9CDD2"/>
-    <path d="M144 115 l16 -7 l8 14 l-16 7 Z" fill="#E4E8EC"/>
-    <rect x="110" y="138" width="10" height="8" rx="3" fill="#D5322F"/></g>`,
-  nflag:`<g><rect x="126" y="100" width="5" height="82" rx="2.5" fill="#D99B02"/>
-    <circle cx="128.5" cy="95" r="5" fill="#F2B705"/>
-    <path d="M131 104 L168 114 L131 128 Z" fill="#D5322F"/>
-    <path d="M139 111 l1.6 3.3 l3.6.5 l-2.6 2.5 l.6 3.6 l-3.2 -1.7 l-3.2 1.7 l.6 -3.6 l-2.6 -2.5 l3.6 -.5 Z" fill="#F2B705"/></g>`
+  cap:'<g><path d="M38 56 q42 -46 84 0 l0 10 q-42 -22 -84 0 Z" fill="#D5322F"/>'+
+      '<path d="M34 62 q46 12 92 0 l0 8 q-46 14 -92 0 Z" fill="#B6211F"/>'+
+      '<path d="M80 18 l6 12 l13 2 l-9.5 9 l2.5 13 l-12 -6.5 l-12 6.5 l2.5 -13 l-9.5 -9 l13 -2 Z" fill="#F2B705"/></g>',
+  beret:'<g><path d="M40 58 q40 -34 90 -6 q6 4 -2 10 q-46 20 -88 2 q-8 -3 0 -6 Z" fill="#C02622"/>'+
+      '<path d="M40 64 q46 18 88 0 l0 7 q-44 18 -88 0 Z" fill="#8E1B1B"/>'+
+      '<rect x="82" y="44" width="6" height="10" rx="3" fill="#8E1B1B" transform="rotate(-14 85 49)"/>'+
+      '<text x="78" y="62" font-size="17" fill="#F2B705" text-anchor="middle">♪</text></g>',
+  phone:'<g><path d="M34 76 a46 46 0 0 1 92 0" fill="none" stroke="#F2B705" stroke-width="7" stroke-linecap="round"/>'+
+        '<rect x="24" y="68" width="18" height="28" rx="8" fill="#F2B705"/><rect x="118" y="68" width="18" height="28" rx="8" fill="#F2B705"/></g>',
+  scarf:'<g><path d="M50 112 L130 112 L90 156 Z" fill="#E23A3A"/>'+
+        '<path d="M50 112 q40 12 80 0 l0 -8 q-40 12 -80 0 Z" fill="#C62828"/></g>',
+  tie:'<g><path d="M74 116 L86 116 L90 122 L80 128 L70 122 Z" fill="#C02622"/>'+
+      '<path d="M76 126 L84 126 L88 150 L80 156 L72 150 Z" fill="#D5322F"/></g>',
+  muffer:'<g><path d="M42 110 q38 20 76 0 l4 16 q-42 22 -84 0 Z" fill="#D93B3B"/>'+
+         '<path d="M46 126 l14 34 l16 -8 l-8 -26 Z" fill="#C62828"/></g>',
+  coat:'<g><path d="M52 116 L108 116 L120 172 L40 172 Z" fill="#D5322F"/>'+
+       '<path d="M52 116 L80 132 L108 116 L96 110 L64 110 Z" fill="#FFE9E3"/>'+
+       '<rect x="76" y="132" width="8" height="8" rx="4" fill="#F2B705"/><rect x="76" y="150" width="8" height="8" rx="4" fill="#F2B705"/></g>',
+  vest:'<g><path d="M54 116 L106 116 L118 172 L42 172 Z" fill="#C02622"/>'+
+       '<path d="M56 116 L80 134 L104 116 L94 112 L66 112 Z" fill="#FFE9E3"/>'+
+       '<circle cx="80" cy="142" r="3.4" fill="#F2B705"/><circle cx="80" cy="158" r="3.4" fill="#F2B705"/></g>',
+  guitar:'<g transform="rotate(28 80 148)"><rect x="104" y="120" width="34" height="10" rx="4" fill="#8E4E1C"/>'+
+         '<ellipse cx="92" cy="150" rx="24" ry="27" fill="#C9762F" stroke="#8E4E1C" stroke-width="4"/>'+
+         '<circle cx="94" cy="152" r="8" fill="#5E3316"/></g>',
+  star:'<g><circle cx="58" cy="136" r="15" fill="#D5322F"/><circle cx="58" cy="136" r="11" fill="#F2B705"/>'+
+       '<path d="M58 128 l2.6 5.4 l5.9.8 l-4.3 4.1 l1.1 5.9 l-5.3 -2.9 l-5.3 2.9 l1.1 -5.9 l-4.3 -4.1 l5.9 -.8 Z" fill="#C62828"/></g>',
+  bag:'<g><path d="M96 118 q18 -10 34 4" fill="none" stroke="#A9714A" stroke-width="5" stroke-linecap="round"/>'+
+      '<rect x="104" y="136" width="42" height="34" rx="9" fill="#C58A5C"/></g>',
+  cape:'<g><path d="M26 112 L134 112 L152 178 L8 178 Z" fill="#D5322F"/>'+
+       '<circle cx="16" cy="170" r="4" fill="#F2B705"/><circle cx="144" cy="170" r="4" fill="#F2B705"/></g>',
+  flag:'<g><rect x="126" y="106" width="5" height="76" rx="2.5" fill="#8B5A2B"/>'+
+       '<path d="M131 108 L166 118 L131 130 Z" fill="#D5322F"/></g>',
+  bugle:'<g><path d="M124 118 l30 -12 l6 10 l-30 12 Z" fill="#F2B705"/>'+
+        '<path d="M154 106 l14 -6 l8 14 l-14 6 Z" fill="#FFCE4A"/></g>',
+  wand:'<g><rect x="124" y="140" width="30" height="6" rx="3" fill="#C62828" transform="rotate(-40 139 143)"/>'+
+       '<path d="M152 104 l5 10 l11 1.5 l-8 7.6 l2 11 l-10 -5.3 l-10 5.3 l2 -11 l-8 -7.6 l11 -1.5 Z" fill="#F2B705"/></g>',
+  batton:'<g><rect x="128" y="96" width="6" height="74" rx="3" fill="#8E1B1B" transform="rotate(38 131 133)"/>'+
+         '<circle cx="158" cy="98" r="5" fill="#FFF5EA"/></g>',
+  hairpin:'<g><path d="M106 40 l16 -7 l3 5 l-16 7 Z" fill="#D5322F"/>'+
+    '<path d="M126 24 l3.6 7.4 l8.2 .9 l-5.9 5.6 l1.4 8 l-7.3 -3.9 l-7.3 3.9 l1.4 -8 l-5.9 -5.6 l8.2 -.9 Z" fill="#F2B705"/></g>',
+  bow:'<g><path d="M80 120 L56 111 L56 129 Z" fill="#E23A3A"/><path d="M80 120 L104 111 L104 129 Z" fill="#E23A3A"/>'+
+      '<rect x="73" y="115" width="14" height="11" rx="3" fill="#C62828"/></g>',
+  bottle:'<g><rect x="34" y="130" width="26" height="36" rx="9" fill="#7A8B5C" stroke="#5E6E45" stroke-width="2"/>'+
+    '<rect x="44" y="123" width="11" height="9" rx="3" fill="#5E6E45"/><rect x="32" y="143" width="30" height="7" rx="2" fill="#D5322F"/></g>',
+  drum:'<g><rect x="40" y="134" width="76" height="36" rx="11" fill="#D5322F" stroke="#F2B705" stroke-width="4"/>'+
+    '<path d="M48 150 h60" stroke="#FFE9C9" stroke-width="4" stroke-dasharray="6 7"/></g>',
+  medal:'<g><path d="M70 126 L90 126 L85 146 L75 146 Z" fill="#D5322F"/>'+
+    '<circle cx="80" cy="156" r="15" fill="#F2B705" stroke="#D5322F" stroke-width="3"/></g>',
+  horn:'<g><path d="M116 126 l28 -11 l6 10 l-28 11 Z" fill="#F2B705"/>'+
+    '<path d="M144 115 l16 -7 l8 14 l-16 7 Z" fill="#FFCE4A"/></g>',
+  spear:'<g><rect x="136" y="70" width="6" height="108" rx="3" fill="#8B5A2B"/>'+
+    '<path d="M139 54 l10 22 l-20 0 Z" fill="#C9CDD2"/></g>',
+  boots:'<g><path d="M50 156 h28 v16 q0 12 -14 12 q-14 0 -14 -12 Z" fill="#C62828"/>'+
+    '<path d="M92 156 h28 v16 q0 12 -14 12 q-14 0 -14 -12 Z" fill="#C62828"/></g>',
+  sandals:'<g><ellipse cx="62" cy="172" rx="18" ry="8" fill="#D9A441"/><ellipse cx="100" cy="172" rx="18" ry="8" fill="#D9A441"/></g>',
+  shoes:'<g><path d="M48 158 h28 v12 q0 10 -14 10 q-14 0 -14 -10 Z" fill="#3A2A22"/>'+
+    '<path d="M88 158 h28 v12 q0 10 -14 10 q-14 0 -14 -10 Z" fill="#3A2A22"/></g>',
+  festcap:'<g><path d="M102 4 L132 48 L72 48 Z" fill="#D5322F"/>'+
+    '<path d="M72 48 q30 10 60 0 l0 8 q-30 12 -60 0 Z" fill="#FFF5EA"/>'+
+    '<circle cx="102" cy="6" r="9" fill="#FFF5EA"/></g>',
+  may4:'<g><path d="M40 62 a40 40 0 0 1 80 0 Z" fill="#C02622"/>'+
+    '<path d="M36 60 q44 14 88 0 l-8 10 q-36 10 -72 0 Z" fill="#8E1B1B"/></g>',
+  cotton:'<g><path d="M46 116 L114 116 L126 176 L34 176 Z" fill="#D5322F"/>'+
+    '<path d="M34 174 q46 -12 92 0 l0 12 q-46 -10 -92 0 Z" fill="#FFF5EA"/></g>',
+  party:'<g><circle cx="58" cy="136" r="17" fill="#F2B705" stroke="#C02622" stroke-width="2.5"/></g>',
+  flower:'<g><circle cx="52" cy="130" r="8" fill="#fff"/><circle cx="66" cy="130" r="8" fill="#fff"/>'+
+    '<circle cx="52" cy="144" r="8" fill="#fff"/><circle cx="66" cy="144" r="8" fill="#fff"/>'+
+    '<circle cx="59" cy="137" r="6" fill="#F2B705"/></g>',
+  balloon:'<g><ellipse cx="26" cy="92" rx="18" ry="21" fill="#E8403A"/>'+
+    '<path d="M26 113 q4 22 10 36" fill="none" stroke="#B6211F" stroke-width="2"/></g>',
+  cornet:'<g><path d="M116 126 l28 -11 l6 10 l-28 11 Z" fill="#C9CDD2"/>'+
+    '<path d="M144 115 l16 -7 l8 14 l-16 7 Z" fill="#E4E8EC"/></g>',
+  nflag:'<g><rect x="126" y="100" width="5" height="82" rx="2.5" fill="#D99B02"/>'+
+    '<circle cx="128.5" cy="95" r="5" fill="#F2B705"/>'+
+    '<path d="M131 104 L168 114 L131 128 Z" fill="#D5322F"/></g>'
 };
-const BACK_ITEMS = ['cape'];
-const FEET_ITEMS = ['boots', 'sandals'];
+var BACK_ITEMS = ['cape'];
+var FEET_ITEMS = ['boots', 'sandals', 'shoes'];
 
-function avatarSVG(animal, eq, w=190){
-  const f = face(animal);
-  const order = ['head','neck','body','hand','feet'];
-  let back = '', front = '', feet = '';
-  order.forEach(s=>{
-    const id = eq && eq[s]; if(!id || !ART[id]) return;
-    if (BACK_ITEMS.includes(id)) back += ART[id];
-    else if (FEET_ITEMS.includes(id)) feet += ART[id];
+/* 场景背景：画在角色下层，纯 SVG，不依赖 CSS */
+function sceneBack(scene){
+  var s = (typeof SCENES!=='undefined' && SCENES.find(function(x){return x.k===scene;})) || {k:'red'};
+  var last = s.k==='grass'?'#8FC06A':s.k==='red'?'#F3CDBE':s.k==='stage'?'#B0445E':'#6A4A9A';
+  var topc = s.k==='red'?'#FFEDE3':s.k==='grass'?'#DFF3D2':s.k==='stage'?'#3A1E2E':'#2B2350';
+  var base = '<defs><linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1">'+
+          '<stop offset="0" stop-color="'+topc+'"/>'+
+          '<stop offset="1" stop-color="'+last+'"/></linearGradient></defs>'+
+          '<rect x="0" y="0" width="170" height="190" rx="16" fill="url(#bgG)"/>';
+  if(s.k==='star') return base + '<g fill="#FFF3B0"><circle cx="26" cy="28" r="2"/><circle cx="140" cy="40" r="1.8"/><circle cx="120" cy="18" r="1.4"/><circle cx="44" cy="60" r="1.2"/></g>';
+  if(s.k==='grass') return base + '<path d="M0 158 q42 -14 85 0 q43 -14 85 0 v32 H0 Z" fill="#5E9E42" opacity=".7"/>';
+  if(s.k==='stage') return base + '<path d="M20 0 L60 190 H30 Z M150 0 L110 190 H140 Z" fill="#FFE9A8" opacity=".12"/>';
+  return base + '<path d="M8 12 l4 8 l9 1 l-6.5 6 l1.5 9 l-8 -4.3 l-8 4.3 l1.5 -9 l-6.5 -6 l9 -1 Z" fill="#FFF3D8" opacity=".35" transform="translate(118 0) scale(.8)"/>';
+}
+
+function avatarSVG(animal, eq, w, scene){
+  w = w || 190; scene = scene || (typeof S!=='undefined' && S.scene) || 'red';
+  var f = face(animal);
+  var gid = svgid('av');
+  var order = ['head','neck','body','hand','feet'];
+  var back = '', front = '', feet = '';
+  order.forEach(function(s){
+    var id = eq && eq[s]; if(!id || !ART[id]) return;
+    if(BACK_ITEMS.indexOf(id)>=0) back += ART[id];
+    else if(FEET_ITEMS.indexOf(id)>=0) feet += ART[id];
     else front += ART[id];
   });
-  return `<svg viewBox="0 0 170 190" width="${w}">
-    ${back}
-    <ellipse cx="80" cy="152" rx="46" ry="40" fill="${f.body}"/>
-    <ellipse cx="34" cy="150" rx="14" ry="18" fill="${f.body}"/><ellipse cx="126" cy="150" rx="14" ry="18" fill="${f.body}"/>
-    ${f.ear}
-    <circle cx="80" cy="78" r="44" fill="${f.head}"/>
-    ${f.face}
-    ${front}
-    ${feet}
-  </svg>`;
+  var defs = '<defs>'+
+    '<radialGradient id="'+gid+'h" cx="36%" cy="30%" r="72%">'+
+      '<stop offset="0" stop-color="'+f.headHi+'"/><stop offset="1" stop-color="'+f.headLo+'"/></radialGradient>'+
+    '<linearGradient id="'+gid+'b" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="'+f.bodyHi+'"/><stop offset="1" stop-color="'+f.bodyLo+'"/></linearGradient>'+
+    '</defs>';
+  // 身体：渐变 + 柔和描边 + 浅色肚皮 + 小爪子，摆脱扁平色块感
+  var body =
+    '<ellipse cx="34" cy="150" rx="15" ry="19" fill="url(#'+gid+'b)" stroke="'+f.line+'" stroke-width="1.4"/>'+
+    '<ellipse cx="126" cy="150" rx="15" ry="19" fill="url(#'+gid+'b)" stroke="'+f.line+'" stroke-width="1.4"/>'+
+    '<ellipse cx="80" cy="151" rx="47" ry="41" fill="url(#'+gid+'b)" stroke="'+f.line+'" stroke-width="1.6"/>'+
+    '<ellipse cx="80" cy="160" rx="30" ry="27" fill="#FFF7F1" opacity=".55"/>'+
+    '<ellipse cx="30" cy="153" rx="6" ry="4.5" fill="#FFF7F1" opacity=".5"/>'+
+    '<ellipse cx="130" cy="153" rx="6" ry="4.5" fill="#FFF7F1" opacity=".5"/>';
+  // 头：外描边 + 渐变球体 + 额头高光
+  var head =
+    f.ear+
+    '<circle cx="80" cy="78" r="45" fill="url(#'+gid+'h)" stroke="'+f.line+'" stroke-width="1.6"/>'+
+    '<ellipse cx="64" cy="56" rx="17" ry="9" fill="#fff" opacity=".28" transform="rotate(-24 64 56)"/>';
+  return '<svg viewBox="0 0 170 190" width="'+w+'">'+defs+
+    sceneBack(scene)+back+body+head+f.face+front+feet+'</svg>';
 }
 function headSVG(animal){
-  const f = face(animal);
-  return `<svg viewBox="30 20 100 100">
-    <ellipse cx="80" cy="152" rx="46" ry="40" fill="${f.body}"/>
-    ${f.ear}<circle cx="80" cy="78" r="44" fill="${f.head}"/>${f.face}</svg>`;
+  var f = face(animal);
+  var gid = svgid('hd');
+  // viewBox 上移并加高，完整容纳长耳/尖耳，避免头像被裁切错位
+  return '<svg viewBox="28 -10 104 128">'+
+    '<defs><radialGradient id="'+gid+'" cx="36%" cy="30%" r="72%">'+
+      '<stop offset="0" stop-color="'+f.headHi+'"/><stop offset="1" stop-color="'+f.headLo+'"/></radialGradient></defs>'+
+    '<circle cx="80" cy="78" r="46" fill="'+f.line+'" opacity=".35"/>'+f.ear+
+    '<circle cx="80" cy="78" r="44" fill="url(#'+gid+')" stroke="'+f.line+'" stroke-width="1.6"/>'+
+    '<ellipse cx="64" cy="57" rx="16" ry="8.5" fill="#fff" opacity=".28" transform="rotate(-24 64 57)"/>'+
+    f.face+'</svg>';
 }
+/* ==WARDROBE-V2-END== */
 
 /* ==MINI-BUILDINGS-START== */
 /* 主页地图坐标悬停 · 迷你卡通建筑（由 preview/_sync_mini.js 注入，勿直接改 index.html）
@@ -1433,9 +1789,11 @@ function festWin(f){
   return `${a[0]}月${a[1]}日 — ${b[0]}月${b[1]}日`;
 }
 function renderShop(){
-  $('bigAvatar').innerHTML = avatarSVG(S.animal, S.eq);
-  $('animalPick').innerHTML = [['cat','小猫'],['panda','熊猫'],['rabbit','兔子']].map(a=>
-    `<div class="a ${S.animal===a[0]?'on':''}" onclick="setAnimal('${a[0]}')">${headSVG(a[0])}<span>${a[1]}</span></div>`).join('');
+  $('bigAvatar').innerHTML = avatarSVG(S.animal, S.eq, 190, S.scene);
+  $('animalPick').innerHTML = ANIMALS.map(a=>
+    `<div class="a ${S.animal===a.k?'on':''}" onclick="setAnimal('${a.k}')">${headSVG(a.k)}<span>${a.n}</span></div>`).join('');
+  renderScenePick();
+  renderOutfits();
   $('slotRow').innerHTML = Object.keys(SLOTNAME).map(k=>{
     const id = S.eq[k]; const nm = id ? CLOTHES.find(c=>c.id===id).name : '空';
     return `<span class="slot ${id?'has':''}">${SLOTNAME[k]}：${nm}</span>`;
@@ -1545,7 +1903,10 @@ const THUMB = {
   nflag:`<rect x="27" y="14" width="4" height="42" rx="2" fill="#D99B02"/><circle cx="29" cy="11" r="4" fill="#F2B705"/><path d="M31 16 L52 21 L31 27 Z" fill="#D5322F"/><circle cx="37" cy="21" r="2.4" fill="#F2B705"/>`
 };
 function thumbSVG(id){
-  return `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#fff" stroke="#FFDCCB" stroke-width="2"/>${THUMB[id]||''}</svg>`;
+  if(THUMB[id]) return `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#fff" stroke="#FFDCCB" stroke-width="2"/>${THUMB[id]}</svg>`;
+  var em = (typeof CLOTH_EMOJI!=="undefined" && CLOTH_EMOJI[id]) || "🎁";
+  return `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#fff" stroke="#FFDCCB" stroke-width="2"/>`+
+    `<text x="30" y="30" font-size="30" text-anchor="middle" dominant-baseline="central">${em}</text></svg>`;
 }
 
 const MOCK = [
@@ -1790,7 +2151,52 @@ function doCheckIn(s, sim){
 function closeDlg(){ $('dlgMask').classList.remove('on'); }
 $('dlgMask').onclick = e => { if(e.target.id==='dlgMask') closeDlg(); };
 
+
 function setAnimal(a){ S.animal=a; save(); renderShop(); renderRank(); renderMe(); }
+function setScene(k){
+  S.scene = k; save();
+  $('bigAvatar').innerHTML = avatarSVG(S.animal, S.eq, 190, S.scene);
+  renderScenePick();
+}
+function renderScenePick(){
+  const el = $('scenePick'); if(!el) return;
+  el.innerHTML = SCENES.map(s=>
+    '<div class="sp '+(S.scene===s.k?'on':'')+'" onclick="setScene(\''+s.k+'\')">'+
+    '<span class="spe">'+s.em+'</span><span class="spn">'+s.n+'</span></div>').join('');
+}
+function renderOutfits(){
+  const el = $('outfitList'); if(!el) return;
+  if(!S.outfitReward) S.outfitReward = {};
+  el.innerHTML = OUTFITS.map(o=>{
+    const ids = Object.keys(o.items).map(k=>o.items[k]);
+    const have = ids.filter(id=>S.owned.indexOf(id)>=0).length;
+    const wearing = Object.keys(o.items).every(k=>S.eq[k]===o.items[k]);
+    const claimed = !!S.outfitReward[o.k];
+    const btn = '<span class="of-btn" onclick="wearOutfit(\''+o.k+'\')">穿上</span>'+
+      (!claimed && have===ids.length ? '<span class="of-btn gold" onclick="claimOutfit(\''+o.k+'\')">领奖</span>' : '')+
+      (claimed ? '<span class="of-done">已领</span>' : '');
+    return '<div class="of"><span class="of-ic">'+o.em+'</span>'+
+      '<div class="of-main"><div class="of-row"><span class="of-n">'+o.n+'</span><span class="of-p">'+have+'/'+ids.length+(wearing?' · 穿着中':'')+'</span></div>'+
+      '<div class="of-tip">'+o.tip+'</div><div class="of-bar"><div class="of-fill" style="width:'+(have*25)+'%"></div></div></div>'+
+      '<div class="of-btns">'+btn+'</div></div>';
+  }).join('');
+}
+function wearOutfit(k){
+  const o = OUTFITS.find(x=>x.k===k);
+  const missing = Object.keys(o.items).filter(slot=>S.owned.indexOf(o.items[slot])<0);
+  if(missing.length) return toast('还差 '+missing.length+' 件，先去兑换');
+  Object.keys(o.items).forEach(slot=>{ S.eq[slot]=o.items[slot]; });
+  save(); renderShop(); renderMe(); toast('换装成功：'+o.n);
+}
+function claimOutfit(k){
+  const o = OUTFITS.find(x=>x.k===k);
+  if(!S.outfitReward) S.outfitReward = {};
+  if(S.outfitReward[k]) return;
+  const all = Object.keys(o.items).every(slot=>S.owned.indexOf(o.items[slot])>=0);
+  if(!all) return toast('集齐 '+Object.keys(o.items).length+' 件才能领奖');
+  S.pts += o.reward; S.outfitReward[k] = true;
+  save(); renderShop(); toast('奖励 +'+o.reward+' ⭐');
+}
 function buy(id){
   const c = CLOTHES.find(x=>x.id===id);
   if(c.festival && !isOpen(c.festival)) return toast(`${FESTIVALS[c.festival].name}期间才开放兑换哦`);
@@ -1809,6 +2215,630 @@ function confetti(){
   box.innerHTML=h; setTimeout(()=>box.innerHTML='',1800);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+/* ==LONGMARCH-JS-START== */
+/* ==ROUTE-MAP-MODULE-START== */
+/* 长征路线地图 · 共用 canvas 绘制模块
+ * 逻辑坐标系 320 × 200，按 dpr 缩放；只用 canvas 2D 基础 API，
+ * 同时兼容微信小程序 type="2d" canvas 与浏览器 canvas。
+ * 节点坐标由外部传入（单一数据源 longmarch.js ROUTE.nodes）。
+ */
+(function (root) {
+  'use strict';
+
+  var W = 320, H = 200;
+  var _seed = 0;
+  function rnd() {
+    _seed = (_seed * 1103515245 + 12345) & 0x7fffffff;
+    return _seed / 0x7fffffff;
+  }
+
+  /* ---------- 羊皮纸底 ---------- */
+  function drawPaper(ctx) {
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#FCF6E8');
+    g.addColorStop(0.55, '#F6EBD4');
+    g.addColorStop(1, '#EEDFC1');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    _seed = 20261013;
+    ctx.fillStyle = 'rgba(139,106,62,0.06)';
+    for (var i = 0; i < 1600; i++) ctx.fillRect(rnd() * W, rnd() * H, 1, 1);
+
+    var rg = ctx.createRadialGradient(W / 2, H / 2, H * 0.22, W / 2, H / 2, W * 0.74);
+    rg.addColorStop(0, 'rgba(120,80,35,0)');
+    rg.addColorStop(1, 'rgba(120,80,35,0.14)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  /* ---------- 经纬网格 + 双线边框 ---------- */
+  function drawGraticule(ctx) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(146,110,66,0.13)';
+    ctx.lineWidth = 0.6;
+    for (var x = 40; x < W; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (var y = 40; y < H; y += 40) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(122,84,44,0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(6, 6, W - 12, H - 12);
+    ctx.lineWidth = 0.6;
+    ctx.strokeRect(9.5, 9.5, W - 19, H - 19);
+    ctx.restore();
+  }
+
+  /* ---------- 山脉（带明暗面与雪顶） ---------- */
+  function mountainRange(ctx, cx, cy, count, spanW, baseH, snow) {
+    var step = spanW / count;
+    for (var i = 0; i < count; i++) {
+      var bx = cx - spanW / 2 + i * step;
+      var h = baseH * (0.68 + 0.32 * Math.sin(i * 1.7 + 1));
+      ctx.fillStyle = '#C0A87F';
+      ctx.beginPath();
+      ctx.moveTo(bx, cy);
+      ctx.lineTo(bx + step * 0.55, cy - h);
+      ctx.lineTo(bx + step * 1.18, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(110,80,45,0.2)';
+      ctx.beginPath();
+      ctx.moveTo(bx + step * 0.55, cy - h);
+      ctx.lineTo(bx + step * 1.18, cy);
+      ctx.lineTo(bx + step * 0.8, cy);
+      ctx.closePath();
+      ctx.fill();
+      if (snow && h > baseH * 0.78) {
+        ctx.fillStyle = '#FCFAF3';
+        ctx.beginPath();
+        ctx.moveTo(bx + step * 0.33, cy - h * 0.63);
+        ctx.lineTo(bx + step * 0.55, cy - h);
+        ctx.lineTo(bx + step * 0.77, cy - h * 0.63);
+        ctx.lineTo(bx + step * 0.63, cy - h * 0.7);
+        ctx.lineTo(bx + step * 0.47, cy - h * 0.61);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  }
+
+  /* ---------- 河流（平滑曲线 + 河岸） ---------- */
+  function strokePath(ctx, pts) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length - 1; i += 2) {
+      ctx.quadraticCurveTo(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
+    }
+    ctx.stroke();
+  }
+  function river(ctx, pts, width) {
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(92,132,158,0.26)';
+    ctx.lineWidth = width + 3;
+    strokePath(ctx, pts);
+    ctx.strokeStyle = '#8FB8CE';
+    ctx.lineWidth = width;
+    strokePath(ctx, pts);
+    ctx.restore();
+  }
+
+  /* ---------- 草地（点状纹理） ---------- */
+  function grassland(ctx, cx, cy, rx, ry) {
+    ctx.save();
+    _seed = 778899;
+    ctx.fillStyle = 'rgba(108,146,90,0.5)';
+    for (var i = 0; i < 100; i++) {
+      var a = rnd() * Math.PI * 2, r = Math.sqrt(rnd());
+      var x = cx + Math.cos(a) * rx * r, y = cy + Math.sin(a) * ry * r;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - 1.3, y - 2.5);
+      ctx.lineTo(x + 1.3, y - 2.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ---------- 省份名（淡雅大字） ---------- */
+  function provinceLabels(ctx) {
+    var labels = [
+      { t: '赣', x: 292, y: 152 }, { t: '黔', x: 234, y: 142 },
+      { t: '川', x: 152, y: 98 }, { t: '甘', x: 58, y: 38 },
+      { t: '陕', x: 198, y: 26 }, { t: '青', x: 20, y: 90 },
+      { t: '湘', x: 244, y: 178 }
+    ];
+    ctx.save();
+    ctx.font = 'bold 15px serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(139,99,54,0.2)';
+    for (var i = 0; i < labels.length; i++) ctx.fillText(labels[i].t, labels[i].x, labels[i].y);
+    ctx.restore();
+  }
+
+  /* ---------- 行军路线（平滑曲线 + 描边 + 方向箭头） ---------- */
+  function arrow(ctx, a, b) {
+    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    var ang = Math.atan2(b.y - a.y, b.x - a.x);
+    ctx.save();
+    ctx.translate(mx, my); ctx.rotate(ang);
+    ctx.fillStyle = '#B1271E';
+    ctx.beginPath();
+    ctx.moveTo(5, 0); ctx.lineTo(-3, -3.2); ctx.lineTo(-3, 3.2);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function drawRoute(ctx, nodes) {
+    if (!nodes || nodes.length < 2) return;
+    var p = nodes.map(function (n) { return { x: n.x / 100 * W, y: n.y / 100 * H }; });
+    var segs = [];
+    for (var i = 0; i < p.length - 1; i++) {
+      var p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+      segs.push([
+        p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6,
+        p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6,
+        p2.x, p2.y
+      ]);
+    }
+    function trace() {
+      ctx.beginPath();
+      ctx.moveTo(p[0].x, p[0].y);
+      for (var k = 0; k < segs.length; k++) {
+        var s = segs[k];
+        ctx.bezierCurveTo(s[0], s[1], s[2], s[3], s[4], s[5]);
+      }
+    }
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    trace(); ctx.strokeStyle = 'rgba(255,252,244,0.96)'; ctx.lineWidth = 7; ctx.stroke();
+    trace(); ctx.strokeStyle = '#B1271E'; ctx.lineWidth = 3.6; ctx.stroke();
+    for (var j = 0; j < p.length - 1; j++) arrow(ctx, p[j], p[j + 1]);
+    ctx.restore();
+  }
+
+  /* ---------- 指北针 / 图例 / 印章 ---------- */
+  function compass(ctx, x, y) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(122,84,44,0.78)';
+    ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(3.5, -2); ctx.lineTo(0, 0); ctx.lineTo(-3.5, -2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(122,84,44,0.32)';
+    ctx.beginPath(); ctx.moveTo(0, 11); ctx.lineTo(3.5, 2); ctx.lineTo(0, 0); ctx.lineTo(-3.5, 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#7A542C'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('N', 0, -13);
+    ctx.restore();
+  }
+  function legend(ctx, x, y) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,252,243,0.86)';
+    ctx.strokeStyle = 'rgba(140,100,58,0.42)'; ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(x + 3, y); ctx.lineTo(x + 71, y); ctx.lineTo(x + 71, y + 30);
+    ctx.lineTo(x + 3, y + 30); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#B1271E'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(x + 8, y + 10); ctx.lineTo(x + 27, y + 10); ctx.stroke();
+    ctx.fillStyle = '#7A542C'; ctx.font = '7px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('行军路线', x + 32, y + 12.5);
+    ctx.fillStyle = '#B1271E';
+    ctx.beginPath(); ctx.arc(x + 13, y + 22, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillText('重要节点', x + 32, y + 24.5);
+    ctx.restore();
+  }
+  function seal(ctx, x, y) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.strokeStyle = 'rgba(170,40,32,0.58)'; ctx.lineWidth = 1.4;
+    ctx.strokeRect(-23, -14, 46, 28);
+    ctx.fillStyle = 'rgba(170,40,32,0.7)';
+    ctx.font = 'bold 11px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('长征', 0, -5); ctx.fillText('路线', 0, 7);
+    ctx.restore();
+  }
+
+  /* ---------- 主绘制入口 ---------- */
+  function drawRouteMap(ctx, dpr, nodes) {
+    ctx.save();
+    ctx.scale(dpr || 1, dpr || 1);
+    drawPaper(ctx);
+    drawGraticule(ctx);
+    grassland(ctx, 76, 58, 27, 16);
+    mountainRange(ctx, 74, 70, 5, 56, 20, true);
+    mountainRange(ctx, 120, 106, 5, 50, 16, false);
+    mountainRange(ctx, 180, 140, 4, 40, 11, false);
+    mountainRange(ctx, 250, 172, 4, 46, 9, false);
+    mountainRange(ctx, 44, 50, 3, 30, 13, true);
+    river(ctx, [[0, 184], [60, 178], [120, 168], [180, 160], [240, 150], [320, 142]], 2.2);
+    river(ctx, [[150, 102], [146, 118], [152, 134], [148, 150]], 1.6);
+    river(ctx, [[112, 60], [106, 82], [110, 104], [104, 126]], 1.6);
+    river(ctx, [[288, 190], [282, 165], [276, 140], [270, 118]], 1.4);
+    provinceLabels(ctx);
+    drawRoute(ctx, nodes);
+    compass(ctx, 300, 26);
+    legend(ctx, 208, 150);
+    seal(ctx, 42, 96);
+    ctx.restore();
+  }
+
+  var api = { W: W, H: H, drawRouteMap: drawRouteMap };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.RouteMap = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+/* ==ROUTE-MAP-MODULE-END== */
+const LM_ANNIVERSARY = {"year":2026,"title":"长征胜利 90 周年","sub":"1936 — 2026","intro":"1934 年 10 月，中央红军从江西瑞金出发，开始了一场横跨十一省、行程二万五千里的战略转移。1936 年 10 月，红军三大主力在甘肃会宁会师，长征胜利结束。2026 年，是长征胜利 90 周年。"};
+const LM_FACTS = [{"ic":"📍","t":"出发点","d":"1934 年 10 月，中央红军从江西瑞金等地出发，踏上战略转移之路。","color":"#D5322F","icon":"M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z M12 7a3 3 0 1 0 0 6 3 3 0 1 0 0-6","when":"1934 年 10 月","where":"江西瑞金、于都等地","scenes":[{"h":"告别苏区","p":"由于第五次反\"围剿\"失利，中央红军主力被迫离开江西瑞金、于都等中央苏区，开始一场事关生死的大转移。"},{"h":"踏上征途","p":"出发前，乡亲们送来粮食和草鞋，红军战士告别家人。当时谁也没有想到，这一走就是两年、两万五千里。"},{"h":"艰难的开端","p":"突破敌军三道封锁线后，湘江一战红军由八万余人锐减到三万余人，惨重的损失促使红军重新思考前进的方向。"}],"know":"中央苏区是土地革命战争时期中国共产党创建的最大革命根据地，瑞金被称为\"共和国摇篮\"。","songId":"lm-gbie"},{"ic":"🚩","t":"转折点","d":"1935 年 1 月，遵义会议召开，确立了毛泽东在党和红军中的领导地位，是党的历史上生死攸关的转折点。","color":"#F2A20C","icon":"M5 22V3 M5 3h12l-2.5 4L17 11H5","when":"1935 年 1 月","where":"贵州遵义","scenes":[{"h":"生死攸关","p":"湘江血战后，红军人数锐减、士气低落，部队往哪里走、由谁来指挥，成为必须立刻回答的问题。"},{"h":"遵义会议","p":"1935 年 1 月，中共中央在遵义召开政治局扩大会议，集中解决军事和组织问题，增选毛泽东为中央政治局常委。"},{"h":"走向成熟","p":"这次会议在极其危急的关头挽救了党、挽救了红军，是中国共产党第一次独立自主解决自己的重大问题，是党从幼年走向成熟的标志。"}],"know":"遵义会议被称为党的历史上\"生死攸关的转折点\"，会后红军重新掌握了战争的主动权。","songId":"lm-zunyi"},{"ic":"⛰️","t":"雪山草地","d":"1935 年 6 月起，红军翻越夹金山等雪山，走过荒无人烟的松潘草地，靠坚定的信念走出绝境。","color":"#6C8CA6","icon":"M2 20l7-12 4 6 2-3 7 9z","when":"1935 年 6 月—8 月","where":"四川夹金山、松潘草地","scenes":[{"h":"翻越夹金山","p":"6 月，红军开始翻越海拔四千多米的夹金山——长征途中第一座大雪山。山高路险、空气稀薄，许多战士还穿着单衣。"},{"h":"穿越草地","p":"松潘草地是茫茫沼泽，天气变幻无常，一脚踩错就会陷入泥潭。粮食吃光了，战士们以草根、树皮充饥。"},{"h":"信念的力量","p":"靠着坚定的理想信念和彼此扶持，红军终于走出雪山草地，这是长征途中最艰苦的一段路程。"}],"know":"夹金山主峰海拔四千多米，终年积雪。红军将士以钢铁般的意志，创造了人类意志力的奇迹。","songId":"lm-xueshan"},{"ic":"🏁","t":"吴起镇","d":"1935 年 10 月，中央红军到达陕北吴起镇，胜利结束二万五千里长征。","color":"#3E9A6A","icon":"M12 3a6 6 0 1 0 0 12 6 6 0 1 0 0-12z M8 14l-2 8 6-3 6 3-2-8","when":"1935 年 10 月","where":"陕西吴起镇","scenes":[{"h":"胜利抵达","p":"1935 年 10 月，中央红军到达陕北吴起镇，与陕北红军胜利会师，二万五千里长征宣告结束。"},{"h":"惨重的代价","p":"出发时的八万余人，此时只剩数千人。无数战士把生命留在了长征路上。"},{"h":"火种长存","p":"虽然人数少了，但革命的火种保存了下来。红军在陕北站稳脚跟，中国革命迎来新的局面。"}],"know":"\"二万五千里\"是中央红军行程的约数，相当于从北京走到广州再折返一次还多。","songId":"lm-wuqi"},{"ic":"🤝","t":"大会师","d":"1936 年 10 月，红一、二、四方面军在甘肃会宁会师，长征全面胜利。","color":"#9E2B2B","icon":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75","when":"1936 年 10 月","where":"甘肃会宁","scenes":[{"h":"三军会宁","p":"1936 年 10 月，红一、二、四方面军在甘肃会宁地区胜利会师，三支主力红军汇聚一堂。"},{"h":"长征全面胜利","p":"从 1934 年出发至此，历时两年的长征全部结束，中国革命开启了崭新的局面。"},{"h":"新的征程","p":"会师之后，红军奔赴抗日前线，肩负起挽救民族危亡的重任，书写新的英雄篇章。"}],"know":"会宁会师是长征胜利结束的标志。1936 年因此被称为长征胜利年，2026 年正是胜利 90 周年。","songId":"lm-dahui"}];
+const LM_SONGS = [{"no":1,"id":"lm-gbie","name":"告别","ic":"👋","color":"#D5322F","icon":"M10 22H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h5 M14 17l5-5-5-5 M19 12H9","when":"1934 年 10 月","where":"江西瑞金、于都","lead":"中央红军告别中央苏区，踏上漫漫征途。","story":"1934 年 10 月，中央红军离开江西苏区。乡亲们送别子弟兵，红军告别根据地，踏上漫漫征途。这一去，就是二万五千里。","quote":"红旗飘，军号响，子弟兵，别故乡。","scenes":[{"h":"踏上征途","p":"1934 年 10 月，中央红军主力从瑞金、于都等地出发。出发前，乡亲们送来粮食和草鞋，红军战士告别了生活战斗多年的根据地。"},{"h":"未曾想到的远行","p":"当时原计划只是转移到湘西，与红二、六军团会合。谁也没有想到，这一走就是两年、两万五千里。"},{"h":"组歌里的深情","p":"《告别》以\"红旗飘，军号响\"开篇，唱出了红军与苏区人民鱼水相依的深情厚谊。"}],"know":"中央苏区以瑞金为中心，是当时最大的革命根据地，瑞金被称为\"共和国摇篮\"。","think":"红军战士告别家乡时，心里可能装着哪些牵挂？","mel":"5 5 3 5 6 5 3 2 1 2 3 5 2 1"},{"no":2,"id":"lm-tupo","name":"突破封锁线","ic":"⚔️","color":"#E2603A","icon":"M13 2L4 14h7l-1 8 9-12h-7l1-8z","when":"1934 年 10 月—11 月","where":"江西、湖南、广西交界","lead":"日夜兼程，以血肉之躯冲开前进的道路。","story":"红军出发后，连续突破国民党军队设置的三道封锁线。将士们日夜兼程，以血肉之躯冲开前进的道路。","quote":"路迢迢，秋风凉，敌重重，军情忙。","scenes":[{"h":"三道封锁线","p":"红军出发后，敌军在前进路上设置了一道道封锁线，企图把红军围困在湘江以东。将士们一边行军一边作战，连续突破三道封锁线。"},{"h":"血战湘江","p":"11 月下旬，红军在湘江两岸与敌军激战，突破第四道封锁线。这一战极为惨烈，部队由八万余人锐减到三万余人。"},{"h":"血的教训","p":"惨重的损失让红军深刻认识到：必须改变行动方针。这为遵义会议的召开埋下了伏笔。"}],"know":"湘江战役是长征初期最惨烈的一战。战后流传着一句沉甸甸的话：\"三年不饮湘江水，十年不食湘江鱼。\"","think":"面对重重封锁，红军靠什么一次次冲出包围？","mel":"1 1 2 3 5 5 6 5 3 2 1 6 1"},{"no":3,"id":"lm-zunyi","name":"遵义会议放光辉","ic":"🌟","color":"#F2A20C","icon":"M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4","when":"1935 年 1 月","where":"贵州遵义","lead":"危急关头的伟大转折，照亮了长征的前路。","story":"1935 年 1 月，中共中央在贵州遵义召开政治局扩大会议。这次会议在极其危急的关头挽救了党、挽救了红军，是党的历史上生死攸关的转折点。","quote":"苗岭秀，旭日升，百鸟啼，报新春。","scenes":[{"h":"生死攸关","p":"湘江血战后，红军人数锐减，部队往哪里走、由谁来指挥，成为必须立刻回答的问题。"},{"h":"遵义会议","p":"1935 年 1 月，中共中央在遵义召开政治局扩大会议，集中解决军事和组织问题，增选毛泽东为中央政治局常委。"},{"h":"走向成熟","p":"这是中国共产党第一次独立自主地运用马克思列宁主义解决自己的问题，是党从幼年走向成熟的标志。"}],"know":"遵义会议会址位于遵义市老城，如今是全国重点文物保护单位，每年都有许多人前来参观学习。","think":"遇到困难时，及时总结和调整方向为什么很重要？","mel":"5 3 5 6 1 6 5 3 2 3 5 6 5"},{"no":4,"id":"lm-sidu","name":"四渡赤水出奇兵","ic":"🌊","color":"#2E8B9E","icon":"M2 8c2 0 2 2 5 2s3-2 5-2 2 2 5 2 5-2 5-2 M2 14c2 0 2 2 5 2s3-2 5-2 2 2 5 2 5-2 5-2","when":"1935 年 1 月—3 月","where":"贵州、四川交界的赤水河","lead":"忽东忽西、声东击西，把敌人甩在身后。","story":"1935 年 1 月至 3 月，红军在贵州、四川交界的四渡赤水河，忽东忽西、声东击西，打乱了敌人的追剿计划，是长征途中军事指挥的经典战例。","quote":"横断山，路难行，天如火，水似银。","scenes":[{"h":"一渡赤水","p":"遵义会议后，红军计划北渡长江，因敌情变化，一渡赤水河进入川南，避开了敌人的重兵布防。"},{"h":"二渡、三渡","p":"红军突然回师黔北，二渡赤水，再占遵义；随后又三渡赤水，把敌军引向川南，调动得敌人疲于奔命。"},{"h":"四渡奇迹","p":"红军乘虚四渡赤水，南渡乌江，直逼贵阳，把几十万敌军远远甩在身后，彻底扭转了被动局面。"}],"know":"四渡赤水被毛泽东称为一生中\"最得意之笔\"，是运动战的经典范例。","think":"面对比自己强大的对手，怎样用智慧和灵活取胜？","mel":"6 6 5 3 5 6 1 2 1 6 5 3 5"},{"no":5,"id":"lm-feidu","name":"飞越大渡河","ic":"🌉","color":"#4A7FB5","icon":"M3 21V9a9 9 0 0 1 18 0v12 M3 15h18 M8 21v-6 M16 21v-6","when":"1935 年 5 月","where":"四川安顺场、泸定桥","lead":"攀着铁索冲锋，打开北上通道。","story":"1935 年 5 月，红军在安顺场、泸定桥等地强渡大渡河。22 名勇士攀着铁索冲过泸定桥，打开了北上通道。","quote":"水湍急，山峭耸，雄关险，豺狼凶。","scenes":[{"h":"大渡河天险","p":"大渡河水流湍急，两岸高山耸立。敌军妄图凭借天险，让红军重蹈历史覆辙。"},{"h":"安顺场强渡","p":"红军先在安顺场强渡大渡河，17 名勇士冒着枪林弹雨，乘船冲过急流，撕开了敌人的防线。"},{"h":"飞夺泸定桥","p":"22 名突击队员攀着光秃秃的铁索，迎着敌人的火力冲过大桥，为红军打开了北上的通道。"}],"know":"泸定桥由 13 根铁索组成，桥面木板被敌人拆走。勇士们是攀着铁索、踩着铁链冲过去的。","think":"22 勇士冒着炮火攀铁索，支撑他们的是什么？","mel":"5 5 6 1 2 1 6 5 3 2 3 5 6"},{"no":6,"id":"lm-xueshan","name":"过雪山草地","ic":"🏔️","color":"#6C8CA6","icon":"M2 20l7-12 4 6 2-3 7 9z M7 12l2 3 3-4","when":"1935 年 6 月—8 月","where":"四川夹金山、松潘草地","lead":"缺衣少食，靠坚定信念走出绝境。","story":"1935 年 6 月起，红军翻越终年积雪的夹金山，走过荒无人烟的松潘草地。缺衣少食、风雨交加，战士们靠着坚定的革命理想走出绝境。","quote":"雪皑皑，野茫茫，高原寒，炊断粮。","scenes":[{"h":"翻越夹金山","p":"6 月，红军开始翻越海拔四千多米的夹金山——长征途中第一座大雪山。空气稀薄、寒风刺骨，许多战士还穿着单衣。"},{"h":"穿越草地","p":"松潘草地是一片茫茫沼泽，天气变幻无常，一脚踩错就会陷入泥潭。粮食吃光了，战士们以草根、树皮充饥。"},{"h":"走出绝境","p":"靠着坚定的革命理想和相互扶持，红军终于走过雪山草地，完成了人类意志力的一次伟大远征。"}],"know":"夹金山终年积雪，空气稀薄。红军将士以\"革命理想高于天\"的信念，战胜了严寒与饥饿。","think":"在又冷又饿、看不到尽头的时候，是什么支撑红军坚持走下去？","mel":"3 5 6 1 6 5 3 2 1 2 3 5 6 5"},{"no":7,"id":"lm-wuqi","name":"到吴起镇","ic":"🎯","color":"#3E9A6A","icon":"M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10z M12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2z","when":"1935 年 10 月","where":"陕西吴起镇","lead":"二万五千里长征胜利结束，火种得以保存。","story":"1935 年 10 月，中央红军到达陕北吴起镇，胜利结束二万五千里长征。此时出发时的八万余人，只剩数千人，但革命的火种保存了下来。","quote":"锣鼓响，秧歌起，黄河唱，长城喜。","scenes":[{"h":"胜利抵达","p":"1935 年 10 月，中央红军到达陕北吴起镇，与陕北红军胜利会师，二万五千里长征宣告结束。"},{"h":"惨重的代价","p":"出发时的八万余人，此时只剩数千人。无数战士把年轻的生命永远留在了长征路上。"},{"h":"火种长存","p":"人数虽然少了，但革命的火种保存了下来。红军在陕北站稳脚跟，中国革命迎来了新的局面。"}],"know":"吴起镇因战国名将吴起曾在此驻守屯兵而得名，如今是陕西省延安市吴起县。","think":"为什么说是\"胜利结束\"，而不只是简单地\"到达\"？","mel":"5 3 5 6 1 2 1 6 5 3 2 1"},{"no":8,"id":"lm-zhujie","name":"祝捷","ic":"🎉","color":"#E8871E","icon":"M12 3a6 6 0 1 0 0 12 6 6 0 1 0 0-12z M8 14l-2 8 6-3 6 3-2-8","when":"1935 年 11 月","where":"陕西直罗镇","lead":"一场大胜仗，为革命大本营奠基西北。","story":"中央红军到达陕北后，与陕北红军胜利会师。直罗镇一战粉碎了敌人的围攻，为党中央把全国革命大本营放在西北奠定了基础。","quote":"大雪飞，洗征尘，敌进犯，送礼品。","scenes":[{"h":"胜利会师","p":"中央红军到达陕北后，与陕北红军胜利会师，两支队伍汇成一股力量。"},{"h":"直罗镇战役","p":"1935 年 11 月，红军在直罗镇打了一个漂亮仗，粉碎了敌人对陕北根据地的围攻。"},{"h":"奠基西北","p":"毛泽东评价这场胜利：为党中央把全国革命大本营放在西北的任务，举行了一个\"奠基礼\"。"}],"know":"直罗镇战役是中央红军到达陕北后的第一场大胜仗，稳住了陕北根据地。","think":"一场胜利为什么能被称为\"奠基礼\"？","mel":"1 2 3 5 6 5 3 2 1 6 1 2 3"},{"no":9,"id":"lm-baoxi","name":"报喜","ic":"📣","color":"#C0392B","icon":"M11 5L6 9H2v6h4l5 4z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12","when":"1936 年","where":"陕甘苏区","lead":"捷报像春风，传遍苏区。","story":"1936 年，红军西征不断传来捷报，革命根据地不断扩大。喜讯像春风一样传遍苏区，鼓舞着每一个人。","quote":"手足情，同志心，飞捷报，传佳音。","scenes":[{"h":"西征捷报","p":"1936 年，红军西征不断取得胜利，根据地一天天扩大，队伍也一天天壮大。"},{"h":"喜传苏区","p":"好消息像春风一样传遍苏区，军民欢欣鼓舞，人们更加确信：革命一定能胜利。"},{"h":"走向团结抗日","p":"随着形势发展，中国共产党积极推动建立抗日民族统一战线，把全民族的力量团结起来。"}],"know":"1936 年，红军三大主力即将在甘肃会宁会师，长征胜利在望。","think":"把好消息告诉别人时，你的心情是怎样的？","mel":"5 6 1 2 3 2 1 6 5 3 2 1"},{"no":10,"id":"lm-dahui","name":"大会师","ic":"🤝","color":"#9E2B2B","icon":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75","when":"1936 年 10 月","where":"甘肃会宁","lead":"三军汇聚，长征胜利，开启新的征程。","story":"1936 年 10 月，红一、二、四方面军在甘肃会宁地区胜利会师。历时两年的长征全部结束，中国革命开启了新的局面。","quote":"红旗飘，军号响，战马吼，歌声亮。","scenes":[{"h":"三军会宁","p":"1936 年 10 月，红一、二、四方面军在甘肃会宁地区胜利会师，三支主力红军汇聚一堂。"},{"h":"长征胜利","p":"从 1934 年出发至此，历时两年的长征全部结束。红军用双脚丈量了祖国的大好河山。"},{"h":"新的征程","p":"会师之后，红军奔赴抗日前线，肩负起挽救民族危亡的重任，书写新的英雄篇章。"}],"know":"《长征组歌》第十首《大会师》为整个组歌画上句号，10 首歌曲连成一部恢弘的英雄史诗。","think":"从\"出发\"到\"会师\"，红军走过的是一条怎样的路？","mel":"1 3 5 6 5 3 2 1 2 3 5 6 1"}];
+const LM_CREDIT = "《长征组歌》（又名《红军不怕远征难》）1965 年由萧华作词，晨耕、生茂、唐诃、遇秋作曲，为纪念红军长征胜利 30 周年而作，同年 8 月由北京军区政治部战友歌舞团首演。歌词摘句仅用于教学引用，完整作品版权归原作者及版权方所有。";
+const LM_QUEST_EXHIBITS = [{"key":"1","siteId":"lm-gbie","kind":"flag","label":"瑞金出发"},{"key":"2","siteId":"lm-zunyi","kind":"score","label":"遵义会议"},{"key":"5","siteId":"lm-sidu","kind":"note","label":"四渡赤水"},{"key":"3","siteId":"lm-feidu","kind":"record","label":"飞夺泸定桥"},{"key":"4","siteId":"lm-xueshan","kind":"mic","label":"雪山草地"},{"key":"6","siteId":"lm-wuqi","kind":"horn","label":"吴起镇"},{"key":"7","siteId":"lm-dahui","kind":"pen","label":"会宁会师"}];
+const LM_ROUTE = {"nodes":[{"id":"lm-gbie","no":1,"x":85,"y":76,"label":"瑞金出发"},{"id":"lm-zunyi","no":2,"x":66,"y":62,"label":"遵义会议"},{"id":"lm-sidu","no":3,"x":55,"y":70,"label":"四渡赤水"},{"id":"lm-feidu","no":4,"x":40,"y":48,"label":"飞夺泸定桥"},{"id":"lm-xueshan","no":5,"x":29,"y":34,"label":"雪山草地"},{"id":"lm-wuqi","no":6,"x":58,"y":17,"label":"吴起镇"},{"id":"lm-dahui","no":7,"x":19,"y":20,"label":"会宁会师"}],"links":[]};
+let lmCur = null, lmAudio = null;
+
+/* 24x24 线条图标：stroke 用 currentColor，随徽章主题色 */
+function lmSvg(d, size){
+  size = size || 24;
+  return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+}
+function lmBadge(item, size){
+  return '<span class="lm-badge-ic" style="background:'+item.color+'">'+lmSvg(item.icon, size||24)+'</span>';
+}
+
+function lmRender(){
+  const box = $('lmContent'); if(!box) return;
+  let html = '<div class="lm-hero" id="lmHeroIn">' +
+    '<div class="lm-star"></div>' +
+    '<span class="lm-badge">🚩 纪念专题 · ' + LM_ANNIVERSARY.sub + '</span>' +
+    '<div class="lm-t">' + LM_ANNIVERSARY.title + '</div>' +
+    '<div class="lm-p">' + LM_ANNIVERSARY.intro + '</div>' +
+    '</div>';
+  // 长征路线示意图（节点可点击进对应曲目详情）
+  html += lmRouteHtml();
+  html += '<div class="sec-title"><span class="bar"></span>长征大事记 <span style="font-size:11px;color:#B09A96;font-weight:500">· 点击查看故事</span></div><div class="lm-facts">';
+  LM_FACTS.forEach(function(f,i){
+    html += '<div class="lm-fact" data-lmf="'+i+'">' + lmBadge(f) +
+      '<div class="lm-fc"><div class="ft">'+f.t+'</div><div class="fd">'+f.d+'</div></div>' +
+      '<span class="lm-more">详情 ›</span></div>';
+  });
+  html += '</div>';
+  html += '<div class="lm-credit">'+LM_CREDIT+'</div>';
+  box.innerHTML = html;
+  lmDrawRoute();
+  box.querySelectorAll('[data-lmf]').forEach(function(el){ el.onclick = function(){ lmOpenFact(+el.dataset.lmf); }; });
+  box.querySelectorAll('[data-lmroute]').forEach(function(el){ el.onclick = function(){ lmOpenSong(el.dataset.lmroute); }; });
+}
+
+/* 长征路线地图：canvas 绘制底图（山脉/江河/省界/行军线）+ 可点击节点覆盖层 */
+function lmRouteHtml(){
+  var nodes = LM_ROUTE.nodes.map(function(n, i){
+    var cls = 'lm-route-node' + (i===0 ? ' start' : '') + (i===LM_ROUTE.nodes.length-1 ? ' end' : '');
+    return '<div class="'+cls+'" data-lmroute="'+n.id+'" style="left:'+n.x+'%;top:'+n.y+'%">' +
+      '<span class="rn-b">'+n.no+'</span>' +
+      '<span class="rn-l">'+n.label+'</span></div>';
+  }).join('');
+  return '<div class="lm-route-card">' +
+    '<div class="rc-t">🗺 长征路线图</div>' +
+    '<div class="rc-s">瑞金出发 · 大会师会宁 · 点击编号节点看故事、听片段</div>' +
+    '<div class="lm-route-canvas" id="lmRouteCanvasWrap">' +
+      '<canvas id="lmRouteCanvas"></canvas>' + nodes +
+    '</div></div>';
+}
+/* 在路线卡片插入 DOM 后绘制 canvas 底图 */
+function lmDrawRoute(){
+  var cv = $('lmRouteCanvas'); if(!cv) return;
+  var wrap = $('lmRouteCanvasWrap');
+  var w = (wrap && wrap.clientWidth) || 300;
+  var dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(w * 0.625 * dpr);
+  var ctx = cv.getContext('2d');
+  if (window.RouteMap && ctx) window.RouteMap.drawRouteMap(ctx, dpr, LM_ROUTE.nodes);
+}
+
+/* 详情公共片段 */
+function lmScenesHtml(item){
+  if(!item.scenes || !item.scenes.length) return '<div class="ld-story">'+(item.story||item.d||'')+'</div>';
+  return item.scenes.map(function(sc){
+    return '<div class="ld-scene"><div class="sh">'+sc.h+'</div><div class="sp">'+sc.p+'</div></div>';
+  }).join('');
+}
+function lmKnowHtml(item){
+  if(!item.know) return '';
+  return '<div class="ld-know"><div class="kt">💡 知识卡片</div><div class="kp">'+item.know+'</div></div>';
+}
+function lmThinkHtml(item){
+  if(!item.think) return '';
+  return '<div class="ld-think"><div class="tt">🤔 想一想</div><div class="tp">'+item.think+'</div></div>';
+}
+function lmOpenSong(id){
+  const s = LM_SONGS.find(function(x){return x.id===id;}); if(!s) return;
+  $('lmDlg').innerHTML =
+    '<div class="ld-head">' + lmBadge(s, 30) +
+      '<div class="ld-tt"><div class="ld-t">'+s.name+'</div><div class="ld-sub">《长征组歌》第 '+s.no+' 首</div></div>' +
+      '<span class="ld-close" id="ldClose">✕</span></div>' +
+    '<div class="ld-meta"><span>🕐 '+s.when+'</span><span>📍 '+s.where+'</span></div>' +
+    (s.lead ? '<div class="ld-lead">'+s.lead+'</div>' : '') +
+    '<div class="ld-quote">「'+s.quote+'」</div>' +
+    '<div class="ld-sec"><span class="bar"></span>历史故事</div>' +
+    lmScenesHtml(s) +
+    '<div class="ld-sec"><span class="bar"></span>读故事 · 学知识</div>' +
+    lmKnowHtml(s) + lmThinkHtml(s) +
+    '<div class="ld-audio"><div class="ld-play" id="ldPlay" data-id="'+s.id+'">▶ 听片段（约 7 秒）</div>' +
+      '<div class="ld-hint">录音片段 + 合成旋律兜底，点按可播放 / 停止</div></div>' +
+    '<div class="ld-credit">'+LM_CREDIT+'</div>';
+  $('ldClose').onclick = lmDetailClose;
+  $('ldPlay').onclick = function(){ lmPlay(s.id); };
+  $('lmDMask').classList.add('on');
+}
+/* 大事记关联的《长征组歌》曲目卡片：点一下直接听这一程的歌 */
+function lmFactSongHtml(f){
+  if(!f.songId) return '';
+  const s = LM_SONGS.find(function(x){ return x.id===f.songId; }); if(!s) return '';
+  return '<div class="ld-sec"><span class="bar"></span>这一程的歌 ·《长征组歌》</div>' +
+    '<div class="ld-song" id="ldFactSong" data-id="'+s.id+'">' +
+      '<span class="ls-badge" style="background:'+s.color+'">'+s.ic+'</span>' +
+      '<span class="ls-tx"><span class="ls-t">第 '+s.no+' 首 · '+s.name+'</span>' +
+        '<span class="ls-q">「'+s.quote+'」</span></span>' +
+      '<span class="ls-go">▶ 听歌 ›</span></div>';
+}
+function lmOpenFact(i){
+  const f = LM_FACTS[i]; if(!f) return;
+  $('lmDlg').innerHTML =
+    '<div class="ld-head">' + lmBadge(f, 30) +
+      '<div class="ld-tt"><div class="ld-t">'+f.t+'</div><div class="ld-sub">长征大事记</div></div>' +
+      '<span class="ld-close" id="ldClose">✕</span></div>' +
+    '<div class="ld-meta"><span>🕐 '+f.when+'</span><span>📍 '+f.where+'</span></div>' +
+    '<div class="ld-lead">'+f.d+'</div>' +
+    '<div class="ld-sec"><span class="bar"></span>历史故事</div>' +
+    lmScenesHtml(f) +
+    '<div class="ld-sec"><span class="bar"></span>读故事 · 学知识</div>' +
+    lmKnowHtml(f) +
+    lmFactSongHtml(f);
+  $('ldClose').onclick = lmDetailClose;
+  const fs = $('ldFactSong');
+  if(fs) fs.onclick = function(){
+    const s = LM_SONGS.find(function(x){ return x.id===fs.dataset.id; });
+    if(s) lmOpenSong(s.id);   // 进入曲目详情，可看完整故事并播放
+  };
+  $('lmDMask').classList.add('on');
+}
+function lmDetailClose(){
+  $('lmDMask').classList.remove('on');
+  if(lmAudio){ try{ lmAudio.pause(); }catch(e){} }
+  lmCur = null;
+  document.querySelectorAll('.lm-song').forEach(function(x){ x.classList.remove('playing'); });
+}
+function lmPlay(id){
+  const s = LM_SONGS.find(function(x){return x.id===id;}); if(!s) return;
+  if(lmCur === id){
+    if(lmAudio){ try{ lmAudio.pause(); }catch(e){} }
+    lmCur = null;
+    const b = $('ldPlay'); if(b) b.innerHTML = '▶ 听片段（约 7 秒）';
+    document.querySelectorAll('.lm-song').forEach(function(x){ x.classList.remove('playing'); });
+    return;
+  }
+  if(lmAudio){ try{ lmAudio.pause(); }catch(e){} }
+  lmCur = id;
+  document.querySelectorAll('.lm-song').forEach(function(x){ x.classList.remove('playing'); });
+  const row = $('lms-'+id); if(row) row.classList.add('playing');
+  const b = $('ldPlay'); if(b) b.innerHTML = '❚❚ 停止播放';
+  if(!S.sound) return toast('旋律播放已关闭');
+  lmAudio = new Audio('audio/'+id+'.mp3');
+  lmAudio.addEventListener('playing', function(){ toast('♪ '+s.name+'（长征组歌片段）'); });
+  lmAudio.addEventListener('error', function(){ toast('音频暂不可用，改听合成旋律'); lmSynth(s); });
+  const p = lmAudio.play();
+  if(p && p.catch) p.catch(function(){ lmSynth(s); });
+}
+function lmSynth(s){
+  try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
+  const offs=[0,2,4,5,7,9,11]; let t=actx.currentTime+0.05;
+  s.mel.split(' ').forEach(function(n){
+    const v=parseInt(n,10); if(!v) return;
+    const hi=v>=8, k=(v-1)%7;
+    const f=261.63*Math.pow(2,(offs[k]+(hi?12:0))/12);
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type='triangle'; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+0.3); t+=0.3;
+  });
+}
+function lmOpen(){
+  document.querySelectorAll('.pages').forEach(function(p){ p.classList.remove('on'); });
+  $('page-longmarch').classList.add('on');
+  document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('on'); });
+  $('navTitle').textContent = '长征胜利 90 周年';
+  $('scroll').scrollTop = 0;
+  lmRender();   // 页面显示后再渲染，canvas 才有实际宽度
+}
+window.addEventListener('resize', function(){
+  if ($('page-longmarch') && $('page-longmarch').classList.contains('on')) lmDrawRoute();
+});
+function lmClose(){
+  lmDetailClose();
+  document.querySelectorAll('.pages').forEach(function(p){ p.classList.remove('on'); });
+  $('page-map').classList.add('on');
+  document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('on'); });
+  document.querySelector('.tab[data-go="map"]').classList.add('on');
+  $('navTitle').textContent = TITLES.map;
+  $('scroll').scrollTop = 0;
+}
+/* ==LONGMARCH-JS-END== */
+
+
+
+/* ==ANNIV-JS-START== */
+const ANNIV_DATA = {
+  jianjun:   { A:{"year":2027,"title":"建军 100 周年","sub":"1927 — 2027","intro":"1927 年 8 月 1 日，南昌城头一声枪响，中国共产党独立领导武装斗争、创建人民军队的大幕由此拉开。从南昌起义到强军兴军，人民军队走过整整一百年。2027 年，是中国人民解放军建军 100 周年。"}, ICON:{"star":"M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z","flag":"M5 22V3 M5 3h12l-2.5 4L17 11H5","users":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75","mount":"M2 20l7-12 4 6 2-3 7 9z","sun":"M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4","shield":"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z","horn":"M11 5L6 9H2v6h4l5 4z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12","award":"M12 3a6 6 0 1 0 0 12 6 6 0 1 0 0-12z M8 14l-2 8 6-3 6 3-2-8","target":"M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10z M12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2z","wave":"M2 8c2 0 2 2 5 2s3-2 5-2 2 2 5 2 5-2 5-2 M2 14c2 0 2 2 5 2s3-2 5-2 2 2 5 2 5-2 5-2"}, FACTS:[{"ic":"🚩","t":"南昌第一枪","d":"1927 年 8 月 1 日，南昌起义打响第一枪，人民军队由此诞生。","color":"#D5322F","icon":"M5 22V3 M5 3h12l-2.5 4L17 11H5","when":"1927 年 8 月 1 日","where":"江西南昌","scenes":[{"h":"一声枪响","p":"1927 年 8 月 1 日凌晨，南昌城头响起激烈的枪声。周恩来、贺龙、叶挺、朱德、刘伯承等领导起义军，向反动军队发起进攻。"},{"h":"人民军队诞生","p":"经过几个小时的战斗，起义军占领南昌城。这一天，标志着中国共产党独立领导武装斗争和创建人民军队的开始。"},{"h":"八一的由来","p":"后来，\"八一\"成为中国人民解放军建军节。直到今天，每年的 8 月 1 日，全军官兵都会纪念这个日子。"}],"know":"南昌起义的许多领导人，后来成为人民军队的重要将帅。南昌也被称为\"军旗升起的地方\"。","songId":""},{"ic":"🤝","t":"井冈山会师","d":"1928 年 4 月，毛泽东、朱德率领的队伍在井冈山胜利会师。","color":"#E8871E","icon":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75","when":"1928 年 4 月","where":"江西井冈山","scenes":[{"h":"两支队伍","p":"毛泽东带领秋收起义的队伍上了井冈山，建立了革命根据地；朱德、陈毅带领南昌起义的剩余部队转战而来。"},{"h":"胜利会师","p":"1928 年 4 月，两支队伍在井冈山砻市会师，合编为中国工农革命军第四军，朱德任军长，毛泽东任党代表。"},{"h":"星火燎原","p":"井冈山会师壮大了革命力量，探索出\"农村包围城市、武装夺取政权\"的道路，革命火种从这里燎原。"}],"know":"井冈山是中国革命的摇篮。\"星星之火，可以燎原\"说的就是井冈山革命根据地的发展。","songId":""},{"ic":"⛰️","t":"万里长征","d":"1934—1936 年，红军进行战略转移，走出两万五千里长征。","color":"#6C8CA6","icon":"M2 20l7-12 4 6 2-3 7 9z","when":"1934—1936 年","where":"跨越十一省","scenes":[{"h":"战略转移","p":"由于第五次反\"围剿\"失利，红军被迫离开中央苏区，开始一场艰苦卓绝的战略转移。"},{"h":"千难万险","p":"红军突破封锁线、四渡赤水、飞夺泸定桥、翻雪山、过草地，克服了难以想象的困难。"},{"h":"胜利会师","p":"1936 年 10 月，红军三大主力在甘肃会宁会师，长征胜利结束，革命火种得以保存。"}],"know":"长征中的红军，很多就是南昌起义、井冈山斗争走过来的老战士。人民军队的优良传统在这一路传承下来。","songId":"jj-bayi"},{"ic":"🔥","t":"抗日烽火","d":"抗战时期，八路军、新四军奔赴前线，成为全民族抗战的中坚力量。","color":"#B6211F","icon":"M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4","when":"1937—1945 年","where":"华北、华中等地","scenes":[{"h":"奔赴前线","p":"全面抗战爆发后，红军主力改编为八路军，南方游击队改编为新四军，先后开赴抗日前线。"},{"h":"血战到底","p":"平型关大捷、百团大战等战斗中，八路军英勇杀敌；新四军在华中坚持抗战，军民同心。"},{"h":"中流砥柱","p":"中国共产党领导的敌后战场，逐渐抗击了大部分侵华日军和几乎全部伪军，成为抗战的中流砥柱。"}],"know":"《八路军军歌》《新四军军歌》都创作于 1939 年，唱出了将士们奔赴战场、保家卫国的决心。","songId":"jj-newfour"},{"ic":"🎖️","t":"解放全中国","d":"解放战争时期，人民解放军由弱变强，解放了全中国。","color":"#2E6E9E","icon":"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z","when":"1946—1949 年","where":"全国战场","scenes":[{"h":"战略决战","p":"辽沈、淮海、平津三大战役后，人民解放军取得决定性胜利，国民党反动统治土崩瓦解。"},{"h":"渡江战役","p":"1949 年 4 月，百万雄师过大江，解放南京，宣告了旧时代的终结。"},{"h":"军歌诞生","p":"《中国人民解放军进行曲》原名《八路军进行曲》，创作于 1939 年，1988 年被确定为中国人民解放军军歌。"}],"know":"《中国人民解放军进行曲》公木作词、郑律成作曲，节奏铿锵，是队列 songs 的经典代表。","songId":"jj-junge"},{"ic":"🌟","t":"强军兴军","d":"新时代，人民军队向着世界一流军队的目标不断迈进。","color":"#C89A1E","icon":"M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z","when":"2013 年至今","where":"全军","scenes":[{"h":"强军目标","p":"2013 年，提出了建设一支\"听党指挥、能打胜仗、作风优良\"的人民军队的目标。"},{"h":"科技强军","p":"航母下水、歼-20 列装、北斗组网……国防科技不断发展，军队现代化水平大幅提升。"},{"h":"守护和平","p":"人民军队也是和平之师，参加联合国维和、亚丁湾护航、国际救援，守护祖国的安宁与世界的和平。"}],"know":"《强军战歌》2013 年创作，王晓岭作词、印青作曲，唱出了全军官兵强军兴军的心声。","songId":"jj-qiangjun"}], SONGS:[{"no":1,"id":"jj-bayi","name":"八路军军歌","ic":"🎺","color":"#B6211F","icon":"M11 5L6 9H2v6h4l5 4z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12","when":"1939 年","where":"陕西延安","lead":"唱出八路军奔赴抗日前线、抗击侵略者的坚定步伐。","story":"《八路军军歌》创作于 1939 年，是《八路军大合唱》中的一首，公木作词、郑律成作曲。歌曲诞生在延安，唱出了八路军将士奔赴抗日前线、保卫祖国的英雄气概。","quote":"一旦强虏寇边疆，慷慨悲歌上战场。","scenes":[{"h":"诞生在延安","p":"1939 年，延安鲁迅艺术学院的音乐家们创作了《八路军大合唱》，《八路军军歌》是其中最广为流传的一首。"},{"h":"慷慨上战场","p":"\"一旦强虏寇边疆，慷慨悲歌上战场\"——歌词唱出将士们面对侵略者，义无反顾奔赴前线的决心。"},{"h":"从军歌到军魂","p":"这首歌与《中国人民解放军进行曲》同源，都出自公木、郑律成之手，成为人民军队音乐的重要源头。"}],"know":"郑律成是朝鲜族作曲家，1937 年来到延安。《八路军军歌》《中国人民解放军进行曲》都是他的作品。","think":"唱着军歌上战场的将士们，心里装着什么？","mel":"1 1 2 3 5 5 6 5 3 2 1 6 1"},{"no":2,"id":"jj-newfour","name":"新四军军歌","ic":"🥁","color":"#D5322F","icon":"M5 22V3 M5 3h12l-2.5 4L17 11H5","when":"1939 年","where":"安徽泾县","lead":"华中抗战的战歌，唱出铁军的光荣传统。","story":"《新四军军歌》创作于 1939 年，由陈毅等作词、何士德作曲。新四军是坚持华中抗战的主力，这首歌记录了他们承续北伐光荣、奔赴抗日战场的豪情。","quote":"光荣北伐武昌城下，血染着我们的姓名。","scenes":[{"h":"南方八省健儿","p":"新四军由南方八省红军游击队改编而成，1937 年成立后开赴华中前线，坚持敌后抗战。"},{"h":"铁军传统","p":"歌词\"光荣北伐武昌城下，血染着我们的姓名\"，追溯了这支队伍在北伐战争中的光荣传统。"},{"h":"华中抗战","p":"新四军在华中建立抗日根据地，取得了黄桥战役等胜利，被誉为\"铁军\"。"}],"know":"新四军军部旧址在安徽泾县云岭。叶挺军长曾说：\"新四军是铁军。\"","think":"为什么把新四军叫作\"铁军\"？","mel":"5 5 6 1 2 1 6 5 3 2 3 5 6"},{"no":3,"id":"jj-junge","name":"中国人民解放军进行曲","ic":"🎖️","color":"#2E6E9E","icon":"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z","when":"1939 年作 / 1988 年定为军歌","where":"延安","lead":"向前！向前！向前！我们的队伍向太阳。","story":"这首歌原名《八路军进行曲》，公木作词、郑律成作曲，创作于 1939 年。解放战争时期改称《中国人民解放军进行曲》，1988 年被中央军委正式确定为中国人民解放军军歌。","quote":"向前！向前！向前！我们的队伍向太阳。","scenes":[{"h":"铿锵的步伐","p":"歌曲节奏坚定有力，2/4 拍进行曲，最适合队列行进时演唱，唱出了军队一往无前的气势。"},{"h":"从八路军到解放军","p":"它伴随人民军队走过抗战、解放战争，名称随军队而变，旋律却始终激励着一代代官兵。"},{"h":"正式军歌","p":"1988 年 7 月 25 日，中央军委正式颁布命令，确定这首歌为中国人民解放军军歌。"}],"know":"军歌在隆重场合奏唱时，全体应当起立、肃立，这是对一些重要礼仪场合的要求。","think":"进行曲的节奏为什么特别适合队伍行进？","mel":"1 1 3 5 5 6 1 6 5 3 2 1"},{"no":4,"id":"jj-tuanjie","name":"团结就是力量","ic":"🤝","color":"#E8871E","icon":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75","when":"1943 年","where":"河北平山","lead":"团结起来，就是不可战胜的力量。","story":"《团结就是力量》1943 年创作于晋察冀边区，牧虹作词、卢肃作曲，原是歌剧《团结就是力量》的幕终曲。歌曲简短有力，很快传遍根据地。","quote":"团结就是力量，这力量是铁，这力量是钢。","scenes":[{"h":"突击创作","p":"1943 年，文艺工作者在河北平山的小山村突击创作了小歌剧，结尾加唱一首短歌，就是《团结就是力量》。"},{"h":"铁与钢","p":"\"这力量是铁，这力量是钢\"——用铁和钢比喻团结的力量，形象又响亮，人人记得住。"},{"h":"传唱至今","p":"这首歌从根据地唱到全国，成为号召人们团结一心的经典歌曲，今天仍常在集体活动中唱响。"}],"know":"这首歌只有短短几句，却传唱了八十多年。好的歌曲，不一定长，关键在于唱出了大家的心声。","think":"你有没有和伙伴一起，靠团结完成过一件困难的事？","mel":"1 1 5 5 6 6 5 3 2 3 5 6 5"},{"no":5,"id":"jj-yigeren","name":"我是一个兵","ic":"🪖","color":"#C0392B","icon":"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z","when":"1950 年","where":"军营","lead":"来自老百姓，走向保家卫国的行列。","story":"《我是一个兵》创作于 1950 年，陆原、岳仑作词，岳仑作曲。歌曲朴素亲切，唱出了普通战士的心态，很快在部队和群众中传开。","quote":"我是一个兵，来自老百姓。","scenes":[{"h":"朴素的歌","p":"歌词简单直白：\"我是一个兵，来自老百姓。\"它说出每名战士都是普通家庭的孩子，参军是为了保卫祖国和人民。"},{"h":"打击侵略者","p":"歌曲创作于新中国成立之初，唱出了人民战士打败侵略者、保卫和平生活的坚定决心。"},{"h":"代代传唱","p":"几十年来，《我是一个兵》成为军旅歌曲的经典，许多战士入伍时都会唱这首歌。"}],"know":"这首歌改变了旧时\"好男不当兵\"的偏见，唱出了人民军队来自人民、服务人民的本质。","think":"\"来自老百姓\"这句话，说明了军队和人民之间怎样的关系？","mel":"5 5 3 5 6 5 3 2 1 2 3 5 2 1"},{"no":6,"id":"jj-yingxiong","name":"英雄赞歌","ic":"🌹","color":"#9E2B2B","icon":"M12 3a6 6 0 1 0 0 12 6 6 0 1 0 0-12z M8 14l-2 8 6-3 6 3-2-8","when":"1964 年","where":"电影《英雄儿女》","lead":"风烟滚滚唱英雄，歌唱最可爱的人。","story":"《英雄赞歌》是 1964 年电影《英雄儿女》的插曲，公木作词、刘炽作曲，张映哲原唱。影片讲述志愿军英雄王成的故事，歌曲随电影传遍全国。","quote":"风烟滚滚唱英雄，四面青山侧耳听。","scenes":[{"h":"英雄王成","p":"电影中，志愿军战士王成在阵地上高喊\"为了胜利，向我开炮\"，英勇牺牲。妹妹王芳用歌声纪念哥哥。"},{"h":"深情赞歌","p":"\"风烟滚滚唱英雄，四面青山侧耳听\"——歌词把青山拟人化，仿佛山河也在倾听英雄的故事。"},{"h":"最可爱的人","p":"这首歌表达了对志愿军将士的崇敬。人们亲切地称他们为\"最可爱的人\"。"}],"know":"作曲家刘炽还创作了《我的祖国》（电影《上甘岭》插曲），两首歌都是传唱至今的经典。","think":"歌曲里为什么把青山写成会\"侧耳听\"？","mel":"3 5 6 1 6 5 3 2 1 2 3 5 6 5"},{"no":7,"id":"jj-daba","name":"打靶归来","ic":"🎯","color":"#3E9A6A","icon":"M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10z M12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2z","when":"1960 年","where":"军营","lead":"日落西山红霞飞，战士打靶把营归。","story":"《打靶归来》创作于 1960 年，王永泉根据牛宝源的四句小诗改编谱曲。歌曲轻快活泼，描绘战士打靶归来、一路歌声的情景。","quote":"日落西山红霞飞，战士打靶把营归。","scenes":[{"h":"一首小诗","p":"王永泉在准备全军文艺汇演时，偶然看到牛宝源写的四句小诗，受到启发，把它改编成歌曲。"},{"h":"轻快的旋律","p":"歌曲描绘傍晚时分，战士们打靶结束，唱着歌返回营房，胸前的勋章在晚霞中闪光。"},{"h":"乐观向上","p":"这首歌把紧张的训练写成快乐的场景，展现了战士们乐观、自豪的精神面貌。"}],"know":"队列歌曲大多节奏明快、音域适中，便于行进时演唱，《打靶归来》就是其中的优秀代表。","think":"为什么打靶归来的战士要唱着歌走路？","mel":"5 6 1 2 3 2 1 6 5 3 2 1"},{"no":8,"id":"jj-dangbing","name":"咱当兵的人","ic":"🎤","color":"#D5322F","icon":"M11 5L6 9H2v6h4l5 4z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12","when":"1995 年","where":"—","lead":"咱当兵的人，就是不一样。","story":"《咱当兵的人》由王晓岭作词、臧云飞作曲，刘斌原唱，1995 年发表。歌曲朴实深情，唱出军人的责任与牵挂，深受战士和群众喜爱。","quote":"咱当兵的人，就是不一样。","scenes":[{"h":"唱出心声","p":"\"咱当兵的人，就是不一样\"——歌词用口语化的表达，拉近了军歌与普通人的距离。"},{"h":"责任与牵挂","p":"歌曲既写军人的光荣，也写他们远离家乡、牵挂亲人的情感，真挚动人。"},{"h":"广为传唱","p":"这首歌获得全军文艺大奖，成为二十世纪九十年代最有代表性的军旅歌曲之一。"}],"know":"好的军旅歌曲既写\"铁血\"，也写\"柔情\"，让人看到军人也是有血有肉的普通人。","think":"歌里说\"就是不一样\"，你觉得当兵的人和普通人有哪些不一样？","mel":"1 2 3 5 6 5 3 2 1 6 1 2 3"},{"no":9,"id":"jj-qiangjun","name":"强军战歌","ic":"🚀","color":"#C89A1E","icon":"M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z","when":"2013 年","where":"全军","lead":"听吧，新征程号角吹响，强军目标召唤在前方。","story":"《强军战歌》2013 年创作，王晓岭作词、印青作曲。歌曲围绕建设世界一流军队的目标，节奏铿锵，唱出了新时代官兵强军兴军的豪情。","quote":"听吧，新征程号角吹响，强军目标召唤在前方。","scenes":[{"h":"强军目标","p":"2013 年提出建设\"听党指挥、能打胜仗、作风优良\"的人民军队，《强军战歌》由此诞生。"},{"h":"试唱修改","p":"创作时，歌曲曾在部队试唱：跑步时唱、队列齐唱、原地踏步唱，一遍遍修改，确保行进演唱的效果。"},{"h":"迈向一流","p":"歌词唱出全军官兵向着世界一流军队目标前进的决心，成为新时代的代表性军旅歌曲。"}],"know":"《强军战歌》创作时特别考虑了 120 拍的速度，让跑步、踏步、站立三种状态都能唱好。","think":"一首歌为什么要反复试唱、反复修改？","mel":"1 1 2 3 5 6 5 3 2 1 2 3 5 6"}], CREDIT:"本专题歌曲为各历史时期代表性军旅歌曲：《八路军军歌》《新四军军歌》《中国人民解放军进行曲》公木/郑律成等作词作曲，《团结就是力量》牧虹作词、卢肃作曲，《我是一个兵》陆原、岳仑作词作曲，《英雄赞歌》公木作词、刘炽作曲，《打靶归来》牛宝源、王永泉作词作曲，《咱当兵的人》王晓岭作词、臧云飞作曲，《强军战歌》王晓岭作词、印青作曲。歌词摘句仅用于教学引用，完整作品版权归原作者及版权方所有；录音片段来自公开音乐平台，正式发布前需确认录音版权。史实依据：中国军网、解放军报相关报道。" },
+  xianggang: { A:{"year":2027,"title":"香港回归祖国 30 周年","sub":"1997 — 2027","intro":"1997 年 7 月 1 日，中国政府对香港恢复行使主权，香港回到祖国怀抱，香港特别行政区成立。紫荆花开，香江生辉。2027 年，是香港回归祖国 30 周年。"}, ICON:{"flower":"M12 12a3 3 0 1 0 0 0.01z M12 9c-1-3-4-4-6-2s-1 5 3 5 M12 9c1-3 4-4 6-2s1 5-3 5 M9 12c-3-1-5 1-4 3s5 1 5-3 M15 12c3-1 5 1 4 3s-5 1-5-3 M12 15c-2 2-1 5 1 5s3-3 1-5 M12 12v4","star":"M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z","wave":"M2 8c2 0 2 2 5 2s3-2 5-2 2 2 5 2 5-2 5-2 M2 14c2 0 2 2 5 2s3-2 5-2 2 2 5 2 5-2 5-2","home":"M3 11l9-8 9 8 M5 10v10h14V10 M9 20v-6h6v6","flag":"M5 22V3 M5 3h12l-2.5 4L17 11H5","bridge":"M3 21V9a9 9 0 0 1 18 0v12 M3 15h18 M8 21v-6 M16 21v-6","award":"M12 3a6 6 0 1 0 0 12 6 6 0 1 0 0-12z M8 14l-2 8 6-3 6 3-2-8","users":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75","sun":"M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4","heart":"M12 21s-8-5-8-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-8 11-8 11z"}, FACTS:[{"ic":"📜","t":"联合声明","d":"1984 年 12 月，中英两国签署联合声明，确定 1997 年 7 月 1 日中国对香港恢复行使主权。","color":"#B6211F","icon":"M5 22V3 M5 3h12l-2.5 4L17 11H5","when":"1984 年 12 月","where":"北京","scenes":[{"h":"历史时刻","p":"1984 年 12 月 19 日，中英两国政府在北京签署《中英联合声明》，明确香港回归的时间表和方式。"},{"h":"一国两制","p":"按照\"一国两制\"的方针，回归后香港保持原有的资本主义制度和生活方式，五十年不变。"},{"h":"平稳过渡","p":"从签署声明到正式回归的十多年里，各项准备工作有序推进，为平稳过渡打下基础。"}],"know":"\"一国两制\"就是\"一个国家、两种制度\"，在一个中国前提下，香港保持原有制度和生活方式。","songId":"hk-gongyuan"},{"ic":"🎉","t":"回归祖国","d":"1997 年 7 月 1 日，中国政府对香港恢复行使主权，香港特别行政区成立。","color":"#D5322F","icon":"M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z","when":"1997 年 7 月 1 日","where":"香港","scenes":[{"h":"零点时刻","p":"1997 年 7 月 1 日零时，中国国旗和香港特别行政区区旗在香港会展中心冉冉升起，香港回到祖国怀抱。"},{"h":"紫荆花开","p":"香港特别行政区区旗以紫荆花为图案。紫荆花开，象征着香港与祖国血脉相连、繁荣昌盛。"},{"h":"当家作主","p":"根据基本法，香港实行\"港人治港\"、高度自治，香港同胞依法享有广泛的权利和自由。"}],"know":"香港特别行政区区旗是五星花蕊的紫荆花红旗，区花是紫荆花。","songId":"hk-huisong"},{"ic":"🌉","t":"同心共建","d":"回归后，香港与内地优势互补、共同发展，一座座大桥把粤港澳连成一片。","color":"#2E8B9E","icon":"M3 21V9a9 9 0 0 1 18 0v12 M3 15h18 M8 21v-6 M16 21v-6","when":"2018 年起","where":"粤港澳大湾区","scenes":[{"h":"港珠澳大桥","p":"2018 年，港珠澳大桥建成通车，连接香港、珠海和澳门，是世界最长的跨海大桥之一。"},{"h":"大湾区","p":"粤港澳大湾区建设不断推进，香港与内地城市在科技、教育、文化等方面合作越来越紧密。"},{"h":"青年交流","p":"两地青少年互访、求学、实习的机会越来越多，大家在同一片天空下共同成长。"}],"know":"港珠澳大桥全长约 55 公里，是世界最长的跨海大桥之一，被誉为\"现代世界七大奇迹\"之一。","songId":"hk-xiangjiang"},{"ic":"🤝","t":"血脉相连","d":"从《东方之珠》到《紫荆花盛开》，一首首歌诉说着香港与祖国割不断的深情。","color":"#C0891E","icon":"M12 21s-8-5-8-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-8 11-8 11z","when":"多年传唱","where":"香港与内地","scenes":[{"h":"同唱一首歌","p":"1997 年香港回归庆典上，《东方之珠》的歌声传遍千家万户，唱出血脉相连的情感。"},{"h":"群星献礼","p":"《回归颂》《香江组曲》由香港群星合唱，成为回归庆典上的经典曲目。"},{"h":"新的礼赞","p":"2022 年，为庆祝香港回归祖国 25 周年，《紫荆花盛开》上线，用温暖的歌声祝福香港。"}],"know":"音乐是连接人心的桥梁。不同年代的歌曲，记录了香港与祖国一同走过的岁月。","songId":"hk-zijing"}], SONGS:[{"no":1,"id":"hk-gongyuan","name":"公元1997","ic":"🕰️","color":"#B6211F","icon":"M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z","when":"1996 年","where":"中国内地","lead":"为迎接香港回归而创作的群星歌曲。","story":"《公元1997》创作于 1996 年，靳树增作词、肖白作曲，由韩磊、毛阿敏、毛宁、李娜等近二十位歌手共同演唱，寄托了人们对香港回归祖国的期盼与祝愿。","quote":"一百年前我眼睁睁地看你离去，一百年后我期待着你回到我这里。","scenes":[{"h":"为回归而作","p":"1997 年香港回归祖国前夕，内地艺术家们纷纷用艺术形式庆祝，《公元1997》就是其中流传最广的歌曲之一。"},{"h":"群星合唱","p":"近二十位一线歌手和演员共同演唱，用\"1997 年\"这个特殊年份，串联起亿万中国人的共同期盼。"},{"h":"美好的祝愿","p":"歌词反复吟唱\"1997 年\"，寄托着人们对香港回到祖国怀抱、明天更美好的祝愿。"}],"know":"这首歌发行于 1996 年 7 月，比回归整整早了一年，可见人们对这一天的期待。","think":"为什么大家会用唱歌的方式来迎接一个重要日子？","mel":"5 5 3 5 6 5 3 2 1 2 3 5 2 1"},{"no":2,"id":"hk-huisong","name":"回归颂","ic":"🎶","color":"#D5322F","icon":"M5 22V3 M5 3h12l-2.5 4L17 11H5","when":"1997 年","where":"香港","lead":"香港群星合唱的回归颂歌。","story":"《回归颂》由林子祥、张学友、刘德华、黎明、郭富城、谭咏麟、叶倩文、王菲等香港歌手与叶氏儿童合唱团于 1997 年共同演唱，是庆祝香港回归祖国的经典作品。","quote":"七月的艳阳照遍香港，回归的骄傲永刻在我心上。","scenes":[{"h":"群星同台","p":"1997 年香港回归之际，众多香港歌手在回归文艺汇演上同台合唱《回归颂》，成为难忘的时刻。"},{"h":"七月的艳阳","p":"歌词以\"七月的艳阳照遍香港\"开篇，用温暖的阳光象征回归的喜悦与自豪。"},{"h":"再次唱响","p":"2017 年庆祝香港回归祖国 20 周年文艺晚会上，《回归颂》作为《回归组曲》的一部分再次唱响。"}],"know":"《回归颂》由赵洪娉、翁月华作词，赵洪娉、吴敬文作曲，鲍比达编曲。","think":"歌词里\"骄傲\"两个字，表达了香港同胞怎样的心情？","mel":"1 1 2 3 5 5 6 5 3 2 1 6 1"},{"no":3,"id":"hk-xiangjiang","name":"香江组曲","ic":"🎼","color":"#E2603A","icon":"M2 8c2 0 2 2 5 2s3-2 5-2 2 2 5 2 5-2 5-2 M2 14c2 0 2 2 5 2s3-2 5-2 2 2 5 2 5-2 5-2","when":"1997 年","where":"香港","lead":"多首经典串成的回归组曲。","story":"《香江组曲》是 1997 年香港回归之际推出的群星合唱组曲，由谭咏麟、林子祥、叶倩文、王菲、刘德华、黎明、张学友、郭富城等与叶氏儿童合唱团共同演唱，全长约十分钟。","quote":"小河弯弯向南流，流到香江去看一看。","scenes":[{"h":"经典串唱","p":"组曲串联了《东方之珠》等多首歌曲的段落，国语与粤语交替，汇聚成一部歌唱香江的音乐诗篇。"},{"h":"香江之名","p":"\"香江\"是香港的别称。歌词中出现铜锣湾、中环、大屿山等香港地标，还有紫荆花、狮子山等意象。"},{"h":"压轴演出","p":"1997 年回归文艺汇演上，《香江组曲》与《回归颂》作为压轴节目献唱，成为经典舞台。"}],"know":"组曲里唱到\"一国两制\"——这是在\"一个国家\"前提下，香港保持原有制度的伟大创想。","think":"组曲里为什么要串起那么多首熟悉的歌？","mel":"5 3 5 6 1 6 5 3 2 3 5 6 5"},{"no":4,"id":"hk-shizi","name":"狮子山下","ic":"🦁","color":"#2E6E9E","icon":"M12 3a6 6 0 1 0 0 12 6 6 0 1 0 0-12z M8 14l-2 8 6-3 6 3-2-8","when":"1973 年","where":"香港","lead":"唱出香港人同舟共济、坚韧奋斗的精神。","story":"《狮子山下》1973 年问世，顾嘉辉作曲、黄霑填词、罗文演唱，原为香港电台电视剧主题曲。歌曲唱出普通香港人在困境中互相扶持、积极向上的精神，成为香港文化的代表作。","quote":"人生中有欢喜，难免亦常有泪。","scenes":[{"h":"一首励志歌","p":"\"狮子山下\"是香港一个社区的名字。歌曲以这里为背景，唱出普通人面对生活起伏时的坚韧。"},{"h":"同舟共济","p":"歌词写\"我哋大家在狮子山下相遇上\"，强调大家在同一片土地上有福同享、有难同当。"},{"h":"城市精神","p":"这首歌陪伴香港人走过数十年，被视为香港奋斗精神的象征，在许多重要场合被唱响。"}],"know":"《狮子山下》用粤语演唱。\"我哋\"就是\"我们\"的意思，歌词充满邻里温情。","think":"遇到困难时，\"同舟共济\"是什么意思？","mel":"6 6 5 3 5 6 1 2 1 6 5 3 5"},{"no":5,"id":"hk-zuguo","name":"我和我的祖国","ic":"❤️","color":"#C0392B","icon":"M12 21s-8-5-8-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-8 11-8 11z","when":"1983 年","where":"中国内地","lead":"一刻也不能分割的家国深情。","story":"《我和我的祖国》1983 年创作，张藜作词、秦咏诚作曲。歌曲以细腻的比喻，唱出个人与祖国血脉相连的深情，传唱四十余年，是家喻户晓的爱国歌曲。","quote":"我和我的祖国，一刻也不能分割。","scenes":[{"h":"动人的比喻","p":"歌词把祖国比作大海，把自己比作浪花：\"我是一朵浪花，永远偎依在你的怀抱\"，形象而深情。"},{"h":"传唱四方","p":"这首歌旋律优美、情感真挚，从专业歌唱家到普通孩子都在唱，成为最具代表性的爱国歌曲之一。"},{"h":"共同的心声","p":"无论身在何处，这首歌都能唤起人们对祖国的深情，香港同胞也常在各式庆典中唱响它。"}],"know":"这首歌由张藜作词、秦咏诚作曲，创作于 1983 年，至今已传唱四十多年。","think":"把祖国比作大海、把自己比作浪花，你想到了什么？","mel":"3 5 6 1 6 5 3 2 1 2 3 5 6 5"},{"no":6,"id":"hk-gechang","name":"歌唱祖国","ic":"🚩","color":"#D5322F","icon":"M5 22V3 M5 3h12l-2.5 4L17 11H5","when":"1950 年","where":"中国内地","lead":"五星红旗迎风飘扬，胜利歌声多么响亮。","story":"《歌唱祖国》由王莘作词作曲，创作于 1950 年。歌曲气势恢宏、旋律昂扬，唱出了新中国成立后人民的自豪感，几十年来久唱不衰。","quote":"五星红旗迎风飘扬，胜利歌声多么响亮。","scenes":[{"h":"诞生于国庆","p":"1950 年，王莘在北京看到国庆前夕的景象，心潮澎湃，在回天津的列车上写成了这首歌。"},{"h":"传遍全国","p":"歌曲唱出\"歌唱我们亲爱的祖国，从今走向繁荣富强\"，很快传遍大江南北。"},{"h":"重要场合","p":"这首歌常在重大庆典和体育赛事上唱响，香港回归等历史时刻，人们也用歌声表达对祖国的祝福。"}],"know":"《歌唱祖国》被称为\"第二国歌\"，在很多重要场合奏响，词曲作者是王莘。","think":"为什么这首歌会在很多重要场合被唱响？","mel":"1 3 5 6 5 3 2 1 2 3 5 6 1"},{"no":7,"id":"hk-aizhonghua","name":"爱我中华","ic":"🌺","color":"#E8871E","icon":"M12 12a3 3 0 1 0 0 0.01z M12 9c-1-3-4-4-6-2s-1 5 3 5 M12 9c1-3 4-4 6-2s1 5-3 5 M9 12c-3-1-5 1-4 3s5 1 5-3 M15 12c3-1 5 1 4 3s-5 1-5-3 M12 15c-2 2-1 5 1 5s3-3 1-5 M12 12v4","when":"1991 年","where":"中国内地","lead":"五十六个民族，共同组成一个大家庭。","story":"《爱我中华》由乔羽作词、徐沛东作曲，创作于 1991 年。歌曲欢快热烈，唱出中华各民族像石榴籽一样紧紧抱在一起，共同热爱祖国大家庭。","quote":"爱我中华，五十六个民族五十六朵花。","scenes":[{"h":"花的比喻","p":"\"五十六个民族五十六朵花\"，把各民族比作花朵，共同开放在祖国这个大花园里。"},{"h":"团结之歌","p":"歌词唱\"五十六个星座五十六枝花，五十六族兄弟姐妹是一家\"，表达了中华民族大团结的主题。"},{"h":"广为传唱","p":"这首歌旋律欢快、朗朗上口，成为民族团结主题的经典歌曲，在各类庆祝活动中经常唱响。"}],"know":"中国是统一的多民族国家，共有 56 个民族。香港同胞与内地各族人民同属中华民族大家庭。","think":"为什么说五十六个民族像\"兄弟姐妹\"？","mel":"5 6 1 2 3 2 1 6 5 3 2 1"},{"no":8,"id":"hk-zijing","name":"紫荆花盛开","ic":"🌸","color":"#C2185B","icon":"M12 12a3 3 0 1 0 0 0.01z M12 9c-1-3-4-4-6-2s-1 5 3 5 M12 9c1-3 4-4 6-2s1 5-3 5 M9 12c-3-1-5 1-4 3s5 1 5-3 M15 12c3-1 5 1 4 3s-5 1-5-3 M12 15c-2 2-1 5 1 5s3-3 1-5 M12 12v4","when":"2022 年","where":"香港与内地","lead":"为庆祝香港回归祖国 25 周年创作的献礼歌曲。","story":"《紫荆花盛开》2022 年 6 月上线，由央视新闻新媒体与网易云音乐联合打造，卢文韬、一白、李伟作词，卢文韬作曲，中国香港艺人梁咏琪与内地唱作人李荣浩共同演唱，用温暖的歌声祝福香港。","quote":"永远的紫荆花，在爱之下，茁壮发芽。","scenes":[{"h":"紫荆花的寓意","p":"紫荆花是香港特别行政区区花。歌词以紫荆花为意象，把香港与祖国的血脉深情娓娓道来。"},{"h":"同处一家","p":"\"心中的紫荆花，凭爱开花，同处一家\"——国语与粤语交替演唱，凸显两地同胞的亲密无间。"},{"h":"温暖祝福","p":"歌曲有清澈的童声合唱，寄托着对香港\"晴雨相拥、同心逐梦\"的美好祝愿。"}],"know":"这首歌为庆祝香港回归祖国 25 周年而作。2027 年，我们将迎来回归祖国 30 周年。","think":"歌词为什么说紫荆花\"在爱之下，茁壮发芽\"？","mel":"3 5 6 1 6 5 3 2 1 2 3 5 6 5"}], CREDIT:"本专题歌曲：《公元1997》靳树增作词、肖白作曲（1996）；《回归颂》赵洪娉、翁月华作词，赵洪娉、吴敬文作曲（1997）；《香江组曲》集体创作（1997）；《狮子山下》黄霑作词、顾嘉辉作曲（1973）；《我和我的祖国》张藜作词、秦咏诚作曲（1983）；《歌唱祖国》王莘词曲（1950）；《爱我中华》乔羽作词、徐沛东作曲（1991）；《紫荆花盛开》卢文韬、一白、李伟作词，卢文韬作曲（2022，央视新闻与网易云音乐联合出品）。歌词摘句仅用于教学引用，完整作品版权归原作者及版权方所有；录音片段来自公开音乐平台，正式发布前需确认录音版权。香港是中国不可分割的一部分，本专题为面向儿童的爱国主义教育内容。史实依据：中国政府关于香港回归的公开资料、央视新闻相关报道。" }
+};
+let avKey = null, avCurSong = null, avAudio = null;
+
+function avSvg(d, size){
+  size = size || 24;
+  return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+}
+function avBadge(item, size){
+  return '<span class="av-badge-ic" style="background:'+item.color+'">'+avSvg(item.icon, size||24)+'</span>';
+}
+function avScenesHtml(item){
+  if(!item.scenes || !item.scenes.length) return '';
+  return item.scenes.map(function(sc){ return '<div class="av-scene"><div class="sh">'+sc.h+'</div><div class="sp">'+sc.p+'</div></div>'; }).join('');
+}
+function avKnowHtml(item){
+  if(!item.know) return '';
+  return '<div class="av-know"><div class="kt">💡 知识卡片</div><div class="kp">'+item.know+'</div></div>';
+}
+function avThinkHtml(item){
+  if(!item.think) return '';
+  return '<div class="av-think"><div class="tt">🤔 想一想</div><div class="tp">'+item.think+'</div></div>';
+}
+
+function anivRender(key){
+  const d = ANNIV_DATA[key]; if(!d) return;
+  const box = $('anivContent-'+key); if(!box) return;
+  let html = '<div class="av-hero'+(key==='xianggang'?' av-xg':'')+'">' +
+      '<div class="av-star"></div><span class="av-badge">🚩 纪念专题 · '+d.A.sub+'</span>' +
+      '<div class="av-t">'+d.A.title+'</div><div class="av-p">'+d.A.intro+'</div></div>';
+  html += '<div class="sec-title"><span class="bar"></span>历史大事记 <span style="font-size:11px;color:#B09A96;font-weight:500">· 点击查看故事</span></div>';
+  html += '<div class="av-facts">';
+  d.FACTS.forEach(function(f,i){
+    html += '<div class="av-fact" data-avf="'+i+'">'+avBadge(f)+
+      '<div class="av-fc"><div class="av-ft">'+f.t+'</div><div class="av-fd">'+f.d+'</div></div><span class="av-more">详情 ›</span></div>';
+  });
+  html += '</div>';
+  html += '<div class="av-pick" id="avPick-'+key+'">🎵 点播这个时期的歌 · '+d.SONGS.length+' 首 ›</div>';
+  html += '<div class="av-credit">'+d.CREDIT+'</div>';
+  box.innerHTML = html;
+  box.querySelectorAll('[data-avf]').forEach(function(el){ el.onclick = function(){ anivOpenFact(key, +el.dataset.avf); }; });
+  const pick = $('avPick-'+key); if(pick) pick.onclick = function(){ anivOpenList(key); };
+}
+
+function anivOpen(key){
+  if(!ANNIV_DATA[key]) return;
+  avKey = key;
+  document.querySelectorAll('.pages').forEach(function(p){ p.classList.remove('on'); });
+  $('page-'+key).classList.add('on');
+  $('navTitle').textContent = ANNIV_DATA[key].A.title;
+  $('scroll').scrollTop = 0;
+  anivRender(key);
+}
+function anivClose(){
+  anivDetailClose();
+  document.querySelectorAll('.pages').forEach(function(p){ p.classList.remove('on'); });
+  $('page-map').classList.add('on');
+  $('navTitle').textContent = TITLES.map;
+  $('scroll').scrollTop = 0;
+}
+function anivDetailClose(){
+  $('avMask').classList.remove('on');
+  if(avAudio){ try{ avAudio.pause(); }catch(e){} }
+  avCurSong = null; avAudio = null;
+}
+function anivSongRow(key, s){
+  return '<div class="av-song" data-avs="'+s.id+'">' +
+    '<span class="ls-badge" style="background:'+s.color+'">'+s.ic+'</span>' +
+    '<span class="ls-tx"><span class="ls-t">'+s.name+'</span><span class="ls-q">「'+s.quote+'」</span></span>' +
+    '<span class="ls-go">听 ›</span></div>';
+}
+function anivOpenList(key){
+  const d = ANNIV_DATA[key]; if(!d) return;
+  $('avDlg').innerHTML =
+    '<div class="av-head"><span class="av-badge-ic" style="background:'+(key==='xianggang'?'#2E8B9E':'#B6211F')+'">🎵</span>' +
+      '<div class="av-tt"><div class="av-h-t">'+d.A.title+'</div><div class="av-h-s">金曲点播 · 点一首听片段、读故事</div></div>' +
+      '<span class="av-close" id="avClose">✕</span></div>' +
+    d.SONGS.map(function(s){ return anivSongRow(key, s); }).join('');
+  $('avClose').onclick = anivDetailClose;
+  $('avDlg').querySelectorAll('[data-avs]').forEach(function(el){
+    el.onclick = function(){ anivOpenSong(key, el.dataset.avs); };
+  });
+  $('avMask').classList.add('on');
+}
+function anivOpenSong(key, id){
+  const d = ANNIV_DATA[key]; if(!d) return;
+  const s = d.SONGS.find(function(x){ return x.id === id; }); if(!s) return;
+  $('avDlg').innerHTML =
+    '<div class="av-head">'+avBadge(s,30)+
+      '<div class="av-tt"><div class="av-h-t">'+s.name+'</div><div class="av-h-s">'+d.A.title+'</div></div>' +
+      '<span class="av-close" id="avClose">✕</span></div>' +
+    '<div class="av-meta"><span>🕐 '+s.when+'</span><span>📍 '+s.where+'</span></div>' +
+    (s.lead ? '<div class="av-lead">'+s.lead+'</div>' : '') +
+    '<div class="av-quote">「'+s.quote+'」</div>' +
+    '<div class="av-sec"><span class="bar"></span>历史故事</div>' + avScenesHtml(s) +
+    '<div class="av-sec"><span class="bar"></span>读故事 · 学知识</div>' + avKnowHtml(s) + avThinkHtml(s) +
+    '<div class="av-play" id="avPlay">▶ 听片段（约 7 秒）</div>' +
+    '<div class="av-hint">录音片段 + 合成旋律兜底，点按可播放 / 停止</div>' +
+    '<div class="av-credit">'+d.CREDIT+'</div>';
+  $('avClose').onclick = anivDetailClose;
+  $('avPlay').onclick = function(){ anivPlay(key, s); };
+  $('avMask').classList.add('on');
+}
+function anivOpenFact(key, i){
+  const d = ANNIV_DATA[key]; if(!d) return;
+  const f = d.FACTS[i]; if(!f) return;
+  let extra = '';
+  if(f.songId){
+    const s = d.SONGS.find(function(x){ return x.id === f.songId; });
+    if(s) extra = '<div class="av-sec"><span class="bar"></span>这一程的歌</div>' + anivSongRow(key, s);
+  }
+  $('avDlg').innerHTML =
+    '<div class="av-head">'+avBadge(f,30)+
+      '<div class="av-tt"><div class="av-h-t">'+f.t+'</div><div class="av-h-s">'+d.A.title+' · 大事记</div></div>' +
+      '<span class="av-close" id="avClose">✕</span></div>' +
+    '<div class="av-meta"><span>🕐 '+f.when+'</span><span>📍 '+f.where+'</span></div>' +
+    '<div class="av-lead">'+f.d+'</div>' +
+    '<div class="av-sec"><span class="bar"></span>历史故事</div>' + avScenesHtml(f) +
+    '<div class="av-sec"><span class="bar"></span>读故事 · 学知识</div>' + avKnowHtml(f) + extra;
+  $('avClose').onclick = anivDetailClose;
+  $('avDlg').querySelectorAll('[data-avs]').forEach(function(el){
+    el.onclick = function(){ anivOpenSong(key, el.dataset.avs); };
+  });
+  $('avMask').classList.add('on');
+}
+function anivPlay(key, s){
+  if(avCurSong === s.id){
+    if(avAudio){ try{ avAudio.pause(); }catch(e){} }
+    avCurSong = null; avAudio = null;
+    const b = $('avPlay'); if(b) b.innerHTML = '▶ 听片段（约 7 秒）';
+    return;
+  }
+  if(avAudio){ try{ avAudio.pause(); }catch(e){} }
+  avCurSong = s.id;
+  const b = $('avPlay'); if(b) b.innerHTML = '❚❚ 停止播放';
+  if(typeof S !== 'undefined' && !S.sound){ anivSynth(s); return; }
+  avAudio = new Audio('audio/'+s.id+'.mp3');
+  avAudio.addEventListener('playing', function(){ toast('♪ '+s.name+'（纪念专题片段）'); });
+  avAudio.addEventListener('error', function(){ anivSynth(s); });
+  const p = avAudio.play();
+  if(p && p.catch) p.catch(function(){ anivSynth(s); });
+}
+function anivSynth(s){
+  try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
+  const offs=[0,2,4,5,7,9,11]; let t=actx.currentTime+0.05;
+  s.mel.split(' ').forEach(function(n){
+    const v=parseInt(n,10); if(!v) return;
+    const hi=v>=8, k=(v-1)%7;
+    const freq=261.63*Math.pow(2,(offs[k]+(hi?12:0))/12);
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type='triangle'; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+0.3); t+=0.3;
+  });
+}
+/* ==ANNIV-JS-END== */
 /* ===================== 旋律播放 ===================== */
 let actx = null;
 let realAudio = null, realTimer = null;
@@ -1851,6 +2881,131 @@ function synthPlay(s){
   toast('♪ ' + s.song);
 }
 
+
+
+
+
+
+/* ==QUEST-JS-START== */
+/* ===== 长征征途：复用 createMuseum 引擎，换长征主题展品 =====
+   与博物馆共用画布容器 id（mCanvas/mPad/mModalBox）与键盘/摇杆绑定，
+   只单独管理 visited 存档与「点展品→看组歌详情」的回调，互不干扰。 */
+function qEnsure(){
+  if(!S.quest) S.quest={visited:{}};
+  if(!S.quest.visited) S.quest.visited={};
+  return S.quest;
+}
+function renderQuest(){
+  const b=$('gBody'); if(!b) return;
+  b.innerHTML =
+    '<div class="card" style="display:flex;align-items:center;justify-content:space-between">' +
+      '<div><div class="sec-title" style="margin:0"><span class="bar"></span>长征征途</div>' +
+      '<div class="note" style="margin:4px 0 0">走遍长征七个节点 · 看故事、听《长征组歌》</div></div>' +
+      '<div class="g-pts">⭐ <b>' + S.pts + '</b></div>' +
+    '</div>' +
+    '<div class="m-hud"><span>🚩 长征节点 <b id="qVis">0</b> / 7</span><span>⭐ <b id="qPts">' + S.pts + '</b></span></div>' +
+    '<canvas id="mCanvas" class="m-canvas"></canvas>' +
+    '<div class="m-tip" id="mTip">方向键 / WASD 或摇杆走动；走到长征节点前点「互动」看故事、听片段</div>' +
+    '<div class="m-pad" id="mPad"><div class="m-stick" id="mStick"></div></div>' +
+    '<div class="m-act" id="mAct">互动</div>' +
+    '<div class="note">瑞金出发 → 遵义会议 → 四渡赤水 → 飞夺泸定桥 → 雪山草地 → 吴起镇 → 会宁会师<br>节点首访 +2 ⭐ · 全部走完 +10 ⭐ · 馆里 NPC、室外互动、礼物盒照常可玩</div>' +
+    '<div class="m-mask" id="mMask" style="display:none"><div class="m-modal" id="mModalBox"></div></div>';
+  startQuest();
+}
+function startQuest(){
+  if(mGame){ try{ mGame.destroy(); }catch(e){} mGame=null; }
+  const cv=$('mCanvas');
+  if(!cv || typeof createMuseum!=='function' || typeof LM_QUEST_EXHIBITS==='undefined') return;
+  const cssW=Math.min((cv.parentElement && cv.parentElement.clientWidth)||640,760);
+  const dpr=window.devicePixelRatio||1;
+  const st=qEnsure();
+  mGame=createMuseum({
+    canvas:cv, dpr:dpr, theme:'quest', exhibits:LM_QUEST_EXHIBITS,
+    animal:S.animal, eq:S.eq||{},
+    visited:st.visited||{},
+    sparkles:{}, photosSeen:{}, props:{}, giftOpened:false,
+    /* NPC / 室外互动共用博物馆存档，走到就能玩 */
+    talkIdx:(S.museum&&S.museum.talks)||{}, talked:(S.museum&&S.museum.talk)||{}, quizDone:(S.museum&&S.museum.quiz)||{},
+    onPrompt:function(txt){ const t=$('mTip'); if(t) t.textContent=txt||'走到长征节点前点「互动」'; },
+    onEmote:function(txt){
+      const t=$('mTip'); if(!t) return;
+      t.textContent=txt; t.classList.add('emote');
+      clearTimeout(window._mEmoteT);
+      window._mEmoteT=setTimeout(function(){ t.classList.remove('emote'); },1400);
+    },
+    onVisit:function(ex,first){ qVisit(ex,first); },
+    onAllDone:function(){ addPts(10); toast('🎉 七个长征节点全部走完 +10 ⭐'); },
+    onJukebox:function(){ qJukebox(); },
+    onRadio:function(){ /* 长征征途里电台保持安静，避免与组歌混淆 */ },
+    onPhoto:function(){},
+    onOutdoor:function(kind,payload){ mOutdoor(kind,payload); },
+    onTalk:function(npc,p){ mTalk(npc,p); },
+    onGift:function(n){ addPts(n); toast('🎁 礼物盒 +'+n+' ⭐'); },
+    onSparkle:function(s){ st.sparkles=st.sparkles||{}; st.sparkles[s.id]=1; addPts(1); toast('捡到小星星 +1 ⭐'); }
+  });
+  mGame.resize(cssW);
+  cv.style.width=cssW+'px';
+  cv.style.height=Math.round(cssW*mGame.view.h/mGame.view.w)+'px';
+  mGame.start();
+  qHud();
+  bindMuseumKeys();
+  bindMuseumTouch();
+}
+function qHud(){
+  const v=$('qVis'); if(v) v.textContent=Object.keys(qEnsure().visited).length;
+  const p=$('qPts'); if(p) p.textContent=S.pts;
+  const g=$('gPts'); if(g) g.textContent=S.pts;
+}
+function qPlay(id){
+  try{ const a=new Audio('audio/'+id+'.mp3'); const pr=a.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){}
+  const s=(typeof LM_SONGS!=='undefined')&&LM_SONGS.find(function(x){return x.id===id;});
+  toast('♪ '+(s?s.name:'长征组歌'));
+}
+function qVisit(ex,first){
+  const st=qEnsure();
+  if(first) addPts(2);
+  st.visited[ex.key]=1; save(); qHud(); renderMe(); renderRank();
+  const song=(typeof LM_SONGS!=='undefined')&&LM_SONGS.find(function(x){return x.id===ex.siteId;});
+  const box=$('mModalBox'); const mask=$('mMask');
+  if(!song||!box||!mask) return;
+  const scenes=(song.scenes||[]).map(function(sc){
+    return '<div style="margin:10px 0"><div style="font-size:13px;font-weight:800;color:#8E1B1B">'+sc.h+'</div>'+
+           '<div style="font-size:12px;line-height:1.8;color:#5A4644">'+sc.p+'</div></div>';
+  }).join('');
+  box.innerHTML=
+    '<div class="m-m-t">'+song.ic+' 《'+song.name+'》</div>'+
+    '<div class="m-m-a">《长征组歌》第 '+song.no+' 首 · '+song.when+'</div>'+
+    '<div style="font-size:12px;line-height:1.7;color:#A9807A;font-style:italic;margin:8px 0">「'+song.quote+'」</div>'+
+    '<div class="m-m-k red"><div class="h">🏛 这段征途</div>'+(scenes||'<p>'+song.story+'</p>')+'</div>'+
+    '<div class="m-m-k music"><div class="h">💡 知识卡片</div><p>'+(song.know||'')+'</p></div>'+
+    '<div class="btn block" onclick="qPlay(\''+song.id+'\')">▶ 听《'+song.name+'》片段</div>'+
+    '<div class="btn block ghost" onclick="mCloseModal()">继续前进</div>';
+  mask.style.display='flex';
+}
+function qJukebox(){
+  const box=$('mModalBox'); const mask=$('mMask');
+  if(!box||!mask||typeof LM_SONGS==='undefined') return;
+  let list='<div class="m-m-t">🎵 长征组歌 · 点一首</div><div class="m-m-a">十首组歌，任选一首听片段</div>';
+  LM_SONGS.forEach(function(s){
+    list+='<div class="m-jb" onclick="qPlay(\''+s.id+'\')">'+
+      '<span class="m-jb-ic">'+s.ic+'</span><span class="m-jb-n">'+s.name+'</span>'+
+      '<span class="m-jb-s">第 '+s.no+' 首</span><span class="m-jb-go">▶</span></div>';
+  });
+  list+='<div class="btn block ghost" onclick="mCloseModal()">不听了，继续赶路</div>';
+  box.innerHTML=list; mask.style.display='flex';
+}
+/* 包装 gTab：quest 走独立渲染；其余保持原逻辑，并顺手关掉 quest 高亮 */
+(function(){
+  if(window.__questTabWrapped) return;
+  window.__questTabWrapped=true;
+  const base=gTab;
+  window.gTab=function(t){
+    const qt=$('gtQuest'); if(qt) qt.classList.toggle('on', t==='quest');
+    if(t==='quest'){ gTabName='quest'; renderQuest(); return; }
+    base(t);
+  };
+})();
+/* ==QUEST-JS-END== */
 /* ===================== 小游戏 ===================== */
 const GUESS_N = 5, QUIZ_N = 5;
 /* 红色知识问答题库（与 miniprogram/data/quiz.js 保持一致） */
@@ -1864,7 +3019,7 @@ function pickN(a,n){ return shuffleArr(a).slice(0,n); }
 
 function gTab(t){
   gTabName = t;
-  if(t!=='museum' && typeof stopMuseum==='function') stopMuseum();
+  if(t!=='museum' && t!=='quest' && typeof stopMuseum==='function') stopMuseum();
   $('gtGuess').classList.toggle('on', t==='guess');
   $('gtQuiz').classList.toggle('on', t==='quiz');
   const gm=$('gtMuseum'); if(gm) gm.classList.toggle('on', t==='museum');
@@ -1873,7 +3028,7 @@ function gTab(t){
 function renderGame(){
   if(!$('gPts')) return;
   $('gPts').textContent = S.pts;
-  if(gTabName==='guess') renderGuess(); else if(gTabName==='museum') renderMuseum(); else renderQuiz();
+  if(gTabName==='guess') renderGuess(); else if(gTabName==='museum') renderMuseum(); else if(gTabName==='quest') renderQuest(); else renderQuiz();
 }
 
 /* ---------- 猜歌名 ---------- */
@@ -2298,21 +3453,69 @@ var MUSEUM_MAP = [
   'oooooooooooooooooooooooooooooooooooooooooooo'
 ];
 
-/* 动物配色（与衣橱页 avatar 组件一致） */
+
+
+
+/* ==QUEST-MAP-START== */
+/* 长征征途专用地图：山地行军路线（山道/铁索桥/河流/雪山草地） */
+var QUEST_MAP = [
+  '############################################',
+  '############################################',
+  '############################################',
+  '###~~~~~~~~~############################gg##',
+  '###~~~~~~~~~#########################ggg7g##',
+  '###~~~~~~~~~################ggggggggggghgg##',
+  '###~~~~~~~~~################gggggggggggggg##',
+  '###~~~~~~~~~################ggggggggg6gggg##',
+  '############################gggggggegggggg##',
+  '############################gggggggggggggg##',
+  '############################gggg4ggggggggg##',
+  '############################gggggggggggggg##',
+  '##########################..gggggggggggggg##',
+  '########################...d...#############',
+  '####################.===3===..##############',
+  '#################....=======################',
+  '###############.5..c......##################',
+  '##############........######################',
+  '##############.....#########################',
+  '##############....##########################',
+  '##############....##########################',
+  '##############....##########################',
+  '##############....##########################',
+  '#############..2.###########################',
+  '#############b...###########################',
+  '############....############################',
+  '##########......#################~~~~~~~~~~#',
+  '##........a....##################~~~~~~~~~~#',
+  '##............###################~~~~~~~~~~#',
+  '##..1.......#####################~~~~~~~~~~#',
+  '##.......########################~~~~~~~~~~#',
+  '##.....#####################################',
+  '############################################',
+  '############################################',
+];
+/* ==QUEST-MAP-END== */
+
+/* 动物配色与耳型（与衣橱页 avatar 组件、data/locations.js 共用同一份配置） */
 var ANIMAL_COLORS = {
-  cat:    { head: '#FFDCAE', body: '#FFCB8E', inner: '#FFB9B0', eye: '#3A2A22' },
-  panda:  { head: '#FFFFFF', body: '#FFFFFF', inner: '#2E2A2A', eye: '#2E2A2A' },
-  rabbit: { head: '#FFFFFF', body: '#FFF4F0', inner: '#FFB9C6', eye: '#3A2A22' }
+  cat:    { head: '#FFDCAE', body: '#FFCB8E', inner: '#FFB9B0', eye: '#3A2A22', ear: 'pointy', patch: false },
+  panda:  { head: '#FFFFFF', body: '#FFFFFF', inner: '#2E2A2A', eye: '#2E2A2A', ear: 'round',  patch: true, patchColor: '#3A3A3A' },
+  rabbit: { head: '#FFFFFF', body: '#FFF4F0', inner: '#FFB9C6', eye: '#3A2A22', ear: 'long',   patch: false },
+  bear:   { head: '#C8946B', body: '#BB845C', inner: '#E9B892', eye: '#3A2A22', ear: 'round',  patch: false },
+  fox:    { head: '#F0924C', body: '#E07F3B', inner: '#FFD7B0', eye: '#3A2A22', ear: 'pointy', patch: false },
+  tiger:  { head: '#F3B64B', body: '#EAA637', inner: '#FFDCA8', eye: '#3A2A22', ear: 'round',  patch: true, patchColor: '#7A4E22' }
 };
 
 function createMuseum(opts) {
   var canvas = opts.canvas;
   var ctx = canvas.getContext('2d');
-  var TS = 32;                                   // 瓦片边长（逻辑像素）
-  var VW = MUSEUM_MAP[0].length * TS;            // 960 世界宽
-  var VH = MUSEUM_MAP.length * TS;               // 704 世界高
+  var isQuest = opts.theme === 'quest';
+  var MAP = isQuest ? QUEST_MAP : MUSEUM_MAP;
+    var TS = 32;                                   // 瓦片边长（逻辑像素）
+  var VW = MAP[0].length * TS;            // 960 世界宽
+  var VH = MAP.length * TS;               // 704 世界高
   var VIEW_W = 640, VIEW_H = 480;                // 视口：屏幕上一帧可见的世界区域
-  var MH = MUSEUM_MAP.length, MW = MUSEUM_MAP[0].length;
+  var MH = MAP.length, MW = MAP[0].length;
   var dpr = opts.dpr || 1;
 
   var exhibits = (opts.exhibits || MUSEUM_EXHIBITS).map(function (e) {
@@ -2365,7 +3568,7 @@ function createMuseum(opts) {
 
   /* ---------- 玩家 ---------- */
   var player = {
-    x: 11.5, y: 16.5, dir: { x: 0, y: -1 }, walk: 0, moving: false,
+    x: isQuest ? 4.5 : 11.5, y: isQuest ? 28.5 : 16.5, dir: { x: 0, y: -1 }, walk: 0, moving: false,
     jump: 0,            // 互动跳跃动画剩余时间
     emote: 0, emoteTxt: '',   // 表情气泡
     blink: 0, blinkT: 2.5,    // 眨眼计时
@@ -2398,7 +3601,7 @@ function createMuseum(opts) {
   var cssW = VW;
 
   /* 背景漂浮音符（红色音乐氛围） */
-  var NOTE_GLYPHS = ['\u266A', '\u266B', '\u2669', '\u266C'];
+  var NOTE_GLYPHS = isQuest ? ['🚩', '⭐', '🏔', '🎵'] : ['\u266A', '\u266B', '\u2669', '\u266C'];
   for (var i = 0; i < 10; i++) {
     notes.push({
       x: 30 + Math.random() * (VW - 60), y: 20 + Math.random() * (VH - 40),
@@ -2409,7 +3612,7 @@ function createMuseum(opts) {
 
   function findTile(ch) {
     for (var y = 0; y < MH; y++) {
-      var x = MUSEUM_MAP[y].indexOf(ch);
+      var x = MAP[y].indexOf(ch);
       if (x >= 0) return { x: x, y: y };
     }
     return { x: 1, y: 1 };
@@ -2417,15 +3620,15 @@ function createMuseum(opts) {
   function findAllTiles(ch) {
     var out = [];
     for (var y = 0; y < MH; y++) for (var x = 0; x < MW; x++) {
-      if (MUSEUM_MAP[y][x] === ch) out.push({ x: x, y: y });
+      if (MAP[y][x] === ch) out.push({ x: x, y: y });
     }
     return out;
   }
   function blocked(tx, ty) {
     if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return true;
-    var c = MUSEUM_MAP[ty][tx];
+    var c = MAP[ty][tx];
     // 墙、绿植、展品、点唱机、礼物盒不可穿过
-    if (c === '#' || c === 'T' || (c >= '1' && c <= '5') || c === 'J' || c === 'G') return true;
+    if (c === '#' || c === 'T' || (c >= '1' && c <= (isQuest ? '7' : '5')) || c === 'J' || c === 'G') return true;
     // NPC：站在原地，不能从身上穿过去
     if (NPC_TILES.indexOf(c) >= 0) return true;
     // 室外障碍：栅栏、大树、花坛、水池、升旗台、喷泉、邮筒、许愿树、气球摊、长椅
@@ -2502,7 +3705,7 @@ function createMuseum(opts) {
       player.walk += dt * 10;
       // 走在红地毯上留下音符脚印
       var tx = Math.floor(player.x), ty = Math.floor(player.y);
-      if (MUSEUM_MAP[ty] && MUSEUM_MAP[ty][tx] === 'C') onCarpet = true;
+      if (MAP[ty] && MAP[ty][tx] === 'C') onCarpet = true;
       player.trail -= dt;
       if (onCarpet && player.trail <= 0) {
         player.trail = 0.28;
@@ -2610,11 +3813,205 @@ function createMuseum(opts) {
   }
 
   /* ---------- 绘制 ---------- */
+
+
+
+
+/* ==QUEST-SCENE-START== */
+  /* ==================== 长征征途 · 山地行军场景（独立绘制，不影响博物馆） ==================== */
+  function drawQuestScene() {
+    drawQuestFloor();
+    drawQuestDecor();
+    drawQuestExhibits();
+    drawNpcs();
+    drawPlayer();
+    drawBalloon();
+    drawParticles();
+    drawQuestNotes();
+  }
+
+  /* 山地地形：雪岩 / 山道 / 河流 / 铁索桥 / 草地 */
+  function drawQuestFloor() {
+    var x0 = Math.max(0, Math.floor(cam.x / TS) - 1);
+    var x1 = Math.min(MW - 1, Math.floor((cam.x + VIEW_W) / TS) + 1);
+    var y0 = Math.max(0, Math.floor(cam.y / TS) - 1);
+    var y1 = Math.min(MH - 1, Math.floor((cam.y + VIEW_H) / TS) + 1);
+    for (var y = y0; y <= y1; y++) {
+      for (var x = x0; x <= x1; x++) {
+        var c = MAP[y][x];
+        var px = x * TS, py = y * TS;
+        if (c === '#' || c === 'T') {
+          // 山岩：灰褐岩体 + 顶部积雪（越靠北越白）
+          ctx.fillStyle = ((x + y) % 2 === 0) ? '#7C8A94' : '#74828C';
+          ctx.fillRect(px, py, TS, TS);
+          ctx.fillStyle = '#68757E';
+          ctx.beginPath();
+          ctx.moveTo(px, py + TS); ctx.lineTo(px + TS * 0.45, py + 8);
+          ctx.lineTo(px + TS, py + TS); ctx.closePath(); ctx.fill();
+          if (y <= 6 || (y <= 13 && x >= 28) || (x * 3 + y * 5) % 9 === 0) {
+            ctx.fillStyle = '#F2F6FA';
+            ctx.beginPath();
+            ctx.moveTo(px, py + 10); ctx.lineTo(px + TS * 0.45, py + 2);
+            ctx.lineTo(px + TS, py + 10); ctx.lineTo(px + TS * 0.7, py + 8);
+            ctx.lineTo(px + TS * 0.45, py + 13); ctx.lineTo(px + TS * 0.2, py + 8);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.strokeStyle = 'rgba(40,52,60,.35)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(px + 2, py + TS); ctx.lineTo(px + 14, py + 12); ctx.stroke();
+        } else if (c === '~') {
+          // 江河：蓝色水波 + 流动白纹
+          ctx.fillStyle = ((x + y) % 2 === 0) ? '#3E86B8' : '#367DAE';
+          ctx.fillRect(px, py, TS, TS);
+          ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(px + 2, py + 11 + Math.sin(t * 3 + x * 0.7) * 2.5);
+          ctx.quadraticCurveTo(px + TS / 2, py + 7 + Math.sin(t * 3 + x) * 2.5, px + TS - 2, py + 11 + Math.sin(t * 3 + y) * 2.5);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,.25)';
+          ctx.beginPath();
+          ctx.moveTo(px + 4, py + 23 + Math.cos(t * 2 + y) * 2);
+          ctx.quadraticCurveTo(px + TS / 2, py + 19, px + TS - 4, py + 23); ctx.stroke();
+        } else if (c === '=') {
+          // 泸定桥：木板 + 两侧铁索
+          ctx.fillStyle = '#5E4A34'; ctx.fillRect(px, py, TS, TS);
+          ctx.fillStyle = '#A9825A'; ctx.fillRect(px + 1, py + 4, TS - 2, TS - 8);
+          ctx.strokeStyle = '#4A3A2A'; ctx.lineWidth = 1;
+          for (var bi = 0; bi < 4; bi++) {
+            ctx.beginPath(); ctx.moveTo(px + bi * 8 + 1, py + 4); ctx.lineTo(px + bi * 8 + 1, py + TS - 4); ctx.stroke();
+          }
+          ctx.strokeStyle = '#8E8E96'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(px, py + 3); ctx.lineTo(px + TS, py + 3); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(px, py + TS - 3); ctx.lineTo(px + TS, py + TS - 3); ctx.stroke();
+          if ((x + y) % 4 === 0) {
+            ctx.fillStyle = '#D5322F';
+            ctx.fillRect(px + 12, py + 6, 10, 6 + Math.sin(t * 4) * 2);
+          }
+        } else if (c === 'g' || c === 't' || c === 'f') {
+          // 松潘草地：黄绿草甸 + 零星水洼
+          ctx.fillStyle = ((x + y) % 2 === 0) ? '#9BB863' : '#93B05C';
+          ctx.fillRect(px, py, TS, TS);
+          ctx.strokeStyle = 'rgba(60,90,40,.4)'; ctx.lineWidth = 1;
+          for (var gi = 0; gi < 4; gi++) {
+            var gx = px + 4 + ((x * 7 + y * 3 + gi * 9) % 24);
+            var gy = py + 5 + ((y * 5 + x * 3 + gi * 7) % 22);
+            ctx.beginPath(); ctx.moveTo(gx, gy + 4); ctx.lineTo(gx + 1, gy - 3); ctx.stroke();
+          }
+          if ((x * 5 + y * 7) % 11 === 0) {
+            ctx.fillStyle = 'rgba(70,120,150,.5)';
+            ctx.beginPath(); ctx.ellipse(px + 16, py + 18, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
+          }
+        } else {
+          // 山道：赭石土路 + 碎石
+          ctx.fillStyle = ((x + y) % 2 === 0) ? '#D8C39A' : '#D2BC92';
+          ctx.fillRect(px, py, TS, TS);
+          ctx.fillStyle = 'rgba(140,110,75,.35)';
+          if ((x * 3 + y * 7) % 5 === 0) ctx.fillRect(px + 6, py + 9, 5, 3);
+          if ((x * 7 + y * 3) % 6 === 0) ctx.fillRect(px + 18, py + 20, 4, 3);
+          ctx.strokeStyle = 'rgba(160,130,90,.35)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(px, py + TS - 1); ctx.lineTo(px + TS, py + TS - 1); ctx.stroke();
+        }
+      }
+    }
+    // 顶部横幅
+    var bx = 15 * TS;
+    ctx.fillStyle = '#8E1B1B'; ctx.fillRect(bx - 110, 3, 220, 22);
+    ctx.fillStyle = '#F2B705'; ctx.fillRect(bx - 110, 3, 220, 3); ctx.fillRect(bx - 110, 22, 220, 3);
+    ctx.fillStyle = '#FFE9B8'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('长 征 征 途 · 重 走 二 万 五 千 里', bx, 15);
+  }
+
+  /* 沿途装饰：小红旗、山鹰 */
+  function drawQuestDecor() {
+    var x0 = Math.max(0, Math.floor(cam.x / TS) - 1), x1 = Math.min(MW - 1, Math.floor((cam.x + VIEW_W) / TS) + 1);
+    var y0 = Math.max(0, Math.floor(cam.y / TS) - 1), y1 = Math.min(MH - 1, Math.floor((cam.y + VIEW_H) / TS) + 1);
+    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+      var c = MAP[y][x];
+      var px = x * TS + TS / 2, py = y * TS;
+      if (c !== 'f' && c !== 't' && c !== 'T') continue;
+      ctx.strokeStyle = '#7A5A3C'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, py + 24); ctx.lineTo(px, py + 4); ctx.stroke();
+      ctx.fillStyle = '#D5322F';
+      var w = 13 + Math.sin(t * 3 + x) * 2;
+      ctx.beginPath(); ctx.moveTo(px, py + 4); ctx.lineTo(px + w, py + 7); ctx.lineTo(px, py + 12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#F2B705'; ctx.beginPath(); ctx.arc(px + 3, py + 7, 1.4, 0, Math.PI * 2); ctx.fill();
+    }
+    // 山鹰盘旋
+    var ex = 22 * TS, ey = 10 * TS + Math.sin(t * 1.2) * 14;
+    ctx.strokeStyle = 'rgba(60,60,70,.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(ex - 9, ey); ctx.quadraticCurveTo(ex - 4, ey - 5, ex, ey);
+    ctx.quadraticCurveTo(ex + 4, ey - 5, ex + 9, ey); ctx.stroke();
+  }
+
+  /* 长征节点：里程碑式红旗路牌（与博物馆展品造型完全不同） */
+  function drawQuestExhibits() {
+    exhibits.forEach(function (e) {
+      var px = e.x * TS, py = e.y * TS;
+      var hot = nearExhibit(e);
+      var grow = hot ? 1 + Math.sin(t * 6) * 0.05 : 1;
+      ctx.save();
+      if (hot) {
+        ctx.globalAlpha = 0.32 + Math.sin(t * 6) * 0.12;
+        ctx.fillStyle = '#F2B705';
+        ctx.beginPath(); ctx.arc(px, py - 4, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.translate(px, py); ctx.scale(grow, grow); ctx.translate(-px, -py);
+      // 旗杆
+      ctx.strokeStyle = '#F5E6C8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(px, py + 10); ctx.lineTo(px, py - 20); ctx.stroke();
+      // 红旗
+      var w = 20 + Math.sin(t * 4 + e.x) * 2;
+      ctx.fillStyle = visited[e.key] ? '#B6211F' : '#D5322F';
+      ctx.beginPath();
+      ctx.moveTo(px, py - 19);
+      ctx.quadraticCurveTo(px + w / 2, py - 16, px + w, py - 18);
+      ctx.lineTo(px + w - 3, py - 9);
+      ctx.quadraticCurveTo(px + w / 2, py - 7, px, py - 10);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#F2B705'; ctx.beginPath(); ctx.arc(px + 6, py - 14, 2.2, 0, Math.PI * 2); ctx.fill();
+      // 编号徽章
+      ctx.fillStyle = '#F7F2E6';
+      ctx.beginPath(); ctx.arc(px, py - 21, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#B6211F'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#8E1B1B'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(e.key, px, py - 21);
+      // 名牌
+      ctx.fillStyle = 'rgba(142,27,27,.9)';
+      var tw = Math.max(46, e.label.length * 11 + 8);
+      ctx.fillRect(px - tw / 2, py + 10, tw, 14);
+      ctx.fillStyle = '#FFF4E4'; ctx.font = 'bold 10px sans-serif';
+      ctx.fillText(e.label, px, py + 17);
+      // 已到达标记
+      if (visited[e.key]) {
+        ctx.fillStyle = '#2E7D55'; ctx.beginPath(); ctx.arc(px + 13, py - 24, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(px + 10, py - 24); ctx.lineTo(px + 12, py - 22); ctx.lineTo(px + 16, py - 27); ctx.stroke();
+      } else if (Math.sin(t * 4 + e.x) > 0.35) {
+        ctx.fillStyle = '#F2B705'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('!', px + 13, py - 24);
+      }
+      ctx.restore();
+    });
+  }
+
+  /* 长征场景氛围：飘动的星点（替代博物馆音符） */
+  function drawQuestNotes() {
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    notes.forEach(function (n) {
+      ctx.globalAlpha = n.v >= 0 ? 0.3 : 0.75;
+      ctx.font = (n.size || 12) + 'px serif';
+      ctx.fillStyle = n.v >= 0 ? '#8E1B1B' : '#F2B705';
+      ctx.fillText(n.g, n.x, n.y);
+    });
+    ctx.restore();
+  }
+/* ==QUEST-SCENE-END== */
   function draw() {
     // 视口 fit 到画布物理尺寸，再叠相机偏移 → 跟随滚动的取景框
     var s = (canvas.width || VIEW_W) / VIEW_W;
     ctx.setTransform(s, 0, 0, s, -cam.x * s, -cam.y * s);
     ctx.clearRect(cam.x - 4, cam.y - 4, VIEW_W + 8, VIEW_H + 8);
+      if (isQuest) { drawQuestScene(); return; }
     drawFloor();
     drawBackNotes();
     drawDecor();
@@ -2640,7 +4037,7 @@ function createMuseum(opts) {
     var y1 = Math.min(MH - 1, Math.floor((cam.y + VIEW_H) / TS) + 1);
     for (var y = y0; y <= y1; y++) {
       for (var x = x0; x <= x1; x++) {
-        var c = MUSEUM_MAP[y][x];
+        var c = MAP[y][x];
         var px = x * TS, py = y * TS;
         if (c === '#') {
           // 展柜墙：深红木质展柜 + 金色描边
@@ -2736,7 +4133,7 @@ function createMuseum(opts) {
     ctx.fillRect(bx - 100, 22, 200, 3);
     ctx.fillStyle = '#FFE9B8';
     ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('红 色 音 乐 博 物 馆', bx, 15);
+    ctx.fillText(isQuest ? '长 征 征 途 · 重 走 二 万 五 千 里' : '红 色 音 乐 博 物 馆', bx, 15);
   }
 
   function drawBackNotes() {
@@ -2766,7 +4163,7 @@ function createMuseum(opts) {
   function drawDecor() {
     // 绿植
     for (var y = 0; y < MH; y++) for (var x = 0; x < MW; x++) {
-      if (MUSEUM_MAP[y][x] !== 'T') continue;
+      if (MAP[y][x] !== 'T') continue;
       var px = x * TS + TS / 2, py = y * TS;
       ctx.fillStyle = '#B5651D'; ctx.fillRect(px - 7, py + 20, 14, 11);
       ctx.fillStyle = '#2E7D55';
@@ -2820,7 +4217,7 @@ function createMuseum(opts) {
     var y1 = Math.min(MH - 1, Math.floor((cam.y + VIEW_H) / TS) + 1);
     for (var y = y0; y <= y1; y++) {
       for (var x = x0; x <= x1; x++) {
-        var c = MUSEUM_MAP[y][x];
+        var c = MAP[y][x];
         var px = x * TS, py = y * TS;
         if (c === 'o') drawFence(px, py);
         else if (c === 't') drawTree(px, py, x, y);
@@ -3584,19 +4981,22 @@ function createMuseum(opts) {
     /* ---- 头 ---- */
     ctx.fillStyle = pal.head;
     ctx.beginPath(); ctx.arc(px, headY, 9.5, 0, Math.PI * 2); ctx.fill();
-    // 耳朵
-    if (animal === 'cat') {
+    // 耳朵：按耳型分类（不再按具体动物，避免新增动物落到 else 被画成兔子）
+    if (pal.ear === 'pointy') {
       ctx.fillStyle = pal.head;
       ctx.beginPath(); ctx.moveTo(px - 9, headY - 4); ctx.lineTo(px - 5, headY - 13); ctx.lineTo(px - 1, headY - 6); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(px + 9, headY - 4); ctx.lineTo(px + 5, headY - 13); ctx.lineTo(px + 1, headY - 6); ctx.closePath(); ctx.fill();
       ctx.fillStyle = pal.inner;
       ctx.beginPath(); ctx.moveTo(px - 7, headY - 5); ctx.lineTo(px - 5, headY - 10); ctx.lineTo(px - 3, headY - 6); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(px + 7, headY - 5); ctx.lineTo(px + 5, headY - 10); ctx.lineTo(px + 3, headY - 6); ctx.closePath(); ctx.fill();
-    } else if (animal === 'panda') {
-      ctx.fillStyle = '#3A3A3A';
-      ctx.beginPath(); ctx.arc(px - 7, headY - 8, 3.6, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(px + 7, headY - 8, 3.6, 0, Math.PI * 2); ctx.fill();
-    } else {
+    } else if (pal.ear === 'round') {
+      ctx.fillStyle = pal.head;
+      ctx.beginPath(); ctx.arc(px - 7, headY - 8, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px + 7, headY - 8, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.inner;
+      ctx.beginPath(); ctx.arc(px - 7, headY - 8, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px + 7, headY - 8, 2, 0, Math.PI * 2); ctx.fill();
+    } else {  // long 长耳（兔）
       ctx.fillStyle = pal.head;
       ctx.beginPath(); ctx.ellipse(px - 5, headY - 12, 3, 8, -0.15, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(px + 5, headY - 12, 3, 8, 0.15, 0, Math.PI * 2); ctx.fill();
@@ -3645,8 +5045,9 @@ function createMuseum(opts) {
   function drawFace(px, headY, face) {
     var happy = player.jump > 0;      // 跳跃 = 开心
     var ex = face * 1.6;
-    if (animal === 'panda') {
-      ctx.fillStyle = '#3A3A3A';
+    if (pal.patch) {
+      // 眼罩型：熊猫黑眼罩 / 老虎深色斑
+      ctx.fillStyle = pal.patchColor;
       ctx.beginPath(); ctx.ellipse(px - 4 + ex, headY - 1, 2.4, 3, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(px + 4 + ex, headY - 1, 2.4, 3, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fff';
@@ -3657,7 +5058,13 @@ function createMuseum(opts) {
         ctx.beginPath(); ctx.arc(px - 4 + ex, headY - 2, 0.9, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(px + 4 + ex, headY - 2, 0.9, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.fillStyle = '#3A2A20';
+      // 老虎脸颊条纹
+      if (animal === 'tiger') {
+        ctx.strokeStyle = '#7A4E22'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(px - 8, headY + 1); ctx.lineTo(px - 5, headY + 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px + 8, headY + 1); ctx.lineTo(px + 5, headY + 2); ctx.stroke();
+      }
+      ctx.fillStyle = animal === 'tiger' ? '#8A4A28' : '#3A2A20';
       ctx.beginPath(); ctx.arc(px + ex, headY + 3.5, 1.5, 0, Math.PI * 2); ctx.fill();
       return;
     }
@@ -3731,6 +5138,16 @@ function createMuseum(opts) {
     } else if (id === 'hairpin') {
       ctx.fillStyle = '#F2B705';
       star(px + 6.5, headY - 7, 3.4, 1.4, 5);
+    } else if (id === 'beret') {
+      // 音乐贝雷帽：斜戴的圆帽 + 帽柄 + 音符
+      ctx.fillStyle = '#C02622';
+      ctx.beginPath(); ctx.ellipse(px - 1, headY - 8, 9, 5.5, -0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#8E1B1B';
+      ctx.fillRect(px - 8, headY - 6, 15, 2.4);
+      ctx.beginPath(); ctx.arc(px + 3, headY - 13, 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F2B705';
+      ctx.font = 'bold 8px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('\u266A', px - 2, headY - 9);
     }
   }
 
@@ -3759,6 +5176,12 @@ function createMuseum(opts) {
       ctx.beginPath(); ctx.ellipse(px + 4, y + 1, 4, 3, 0.3, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#B6211F';
       ctx.beginPath(); ctx.arc(px, y + 1, 2, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'tie') {
+      // 演出领结领带
+      ctx.fillStyle = '#C02622';
+      ctx.beginPath(); ctx.moveTo(px - 2, y); ctx.lineTo(px + 2, y); ctx.lineTo(px + 1.4, y + 2); ctx.lineTo(px - 1.4, y + 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#D5322F';
+      ctx.beginPath(); ctx.moveTo(px - 1.4, y + 2); ctx.lineTo(px + 1.4, y + 2); ctx.lineTo(px, y + 7); ctx.closePath(); ctx.fill();
     }
   }
 
@@ -3847,6 +5270,24 @@ function createMuseum(opts) {
       ctx.fill();
       ctx.fillStyle = '#F2B705';
       ctx.beginPath(); ctx.arc(px, bodyY - 1, 1.6, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'vest') {
+      // 红色马甲
+      ctx.fillStyle = '#C02622';
+      ctx.beginPath(); ctx.ellipse(px, bodyY, 9.5, 10.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFE9E3';
+      ctx.beginPath(); ctx.moveTo(px - 4, bodyY - 9); ctx.lineTo(px, bodyY - 4); ctx.lineTo(px + 4, bodyY - 9); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#F2B705';
+      ctx.beginPath(); ctx.arc(px, bodyY, 1.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px, bodyY + 4, 1.2, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'guitar') {
+      // 小小吉他：斜挎琴身 + 琴颈 + 音孔
+      ctx.save(); ctx.translate(px, bodyY + 2); ctx.rotate(0.5);
+      ctx.fillStyle = '#8E4E1C'; roundRect(2, -9, 12, 3.2, 1.4); ctx.fill();
+      ctx.fillStyle = '#C9762F';
+      ctx.beginPath(); ctx.ellipse(0, 0, 6, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5E3316';
+      ctx.beginPath(); ctx.ellipse(1, 1, 2.2, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
   }
 
@@ -3919,6 +5360,12 @@ function createMuseum(opts) {
       ctx.beginPath(); ctx.ellipse(hx + 1, hy - 22 + Math.sin(t * 2) * 2, 6, 7, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,.5)';
       ctx.beginPath(); ctx.arc(hx - 1, hy - 25 + Math.sin(t * 2) * 2, 1.6, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'batton') {
+      // 指挥棒：斜举的细棒 + 白色棒尖
+      ctx.strokeStyle = '#8E1B1B'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(hx - 1, hy + 6); ctx.lineTo(hx + 6, hy - 12 + sway); ctx.stroke();
+      ctx.fillStyle = '#FFF5EA';
+      ctx.beginPath(); ctx.arc(hx + 6.4, hy - 13 + sway, 1.5, 0, Math.PI * 2); ctx.fill();
     }
   }
 
@@ -3938,6 +5385,11 @@ function createMuseum(opts) {
       ctx.beginPath(); ctx.moveTo(px + 2 - legSwing * 0.4, py + 8); ctx.lineTo(px + 7 - legSwing * 0.4, py + 8); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(px - 4 + legSwing * 0.4, py + 5); ctx.lineTo(px - 4 + legSwing * 0.4, py + 8); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(px + 4 - legSwing * 0.4, py + 5); ctx.lineTo(px + 4 - legSwing * 0.4, py + 8); ctx.stroke();
+    } else if (id === 'shoes') {
+      // 演出小皮鞋
+      ctx.fillStyle = '#3A2A22';
+      roundRect(px - 7 + legSwing * 0.4, py + 5, 6, 5, 1.6); ctx.fill();
+      roundRect(px + 1 - legSwing * 0.4, py + 5, 6, 5, 1.6); ctx.fill();
     }
   }
 
@@ -4070,6 +5522,11 @@ function createMuseum(opts) {
   }
   function start() {
     if (running) return;
+    // 开局先把相机对准玩家（quest 起点在西南角，博物馆在中厅），避免第一帧取景在空白角落
+    var mx = Math.max(0, MAP.length && (MAP[0].length * TS - VIEW_W));
+    var my = Math.max(0, MAP.length * TS - VIEW_H);
+    cam.x = Math.min(mx, Math.max(0, player.x * TS - VIEW_W / 2));
+    cam.y = Math.min(my, Math.max(0, player.y * TS - VIEW_H / 2));
     running = true; last = 0;
     raf = (canvas.requestAnimationFrame ? canvas.requestAnimationFrame.bind(canvas) : requestAnimationFrame)(frame);
   }
@@ -4118,11 +5575,13 @@ if (typeof module !== 'undefined' && module.exports) {
     MUSEUM_EXHIBITS: MUSEUM_EXHIBITS,
     MUSEUM_SPARKLES: MUSEUM_SPARKLES,
     MUSEUM_MAP: MUSEUM_MAP,
+    QUEST_MAP: QUEST_MAP,
     MUSEUM_PHOTOS: MUSEUM_PHOTOS,
     MUSEUM_OUTDOOR: MUSEUM_OUTDOOR,
     MUSEUM_NPCS: MUSEUM_NPCS
   };
 }
+
 
 /* ==MUSEUM-ENGINE-END== */
 
@@ -4492,6 +5951,18 @@ document.querySelectorAll('.tab').forEach(t=>{
     $('scroll').scrollTop = 0;
   };
 });
+/* ==LONGMARCH-BIND-START== */
+(function(){
+  var b=$('lmBanner'); if(b) b.onclick=lmOpen;
+  var k=$('lmBack'); if(k) k.onclick=lmClose;
+  var m=$('lmDMask'); if(m) m.onclick=function(e){ if(e.target===m) lmDetailClose(); };
+})();
+/* ==LONGMARCH-BIND-END== */
+/* ==ANNIV-BIND-START== */
+(function(){
+  var m=$('avMask'); if(m) m.onclick=function(e){ if(e.target===m) anivDetailClose(); };
+})();
+/* ==ANNIV-BIND-END== */
 $('nickInput').oninput = e => { S.nick = e.target.value || '小音乐家'; save(); renderRank(); };
 $('demoSw').onclick = function(){ S.demo = !S.demo; this.classList.toggle('on', S.demo); save(); toast(S.demo?'体验模式已开启':'体验模式已关闭'); };
 $('soundSw').onclick = function(){ S.sound = !S.sound; this.classList.toggle('on', S.sound); save(); toast(S.sound?'旋律播放已开启':'旋律播放已关闭'); };
